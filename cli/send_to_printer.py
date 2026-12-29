@@ -1,70 +1,68 @@
-import os
+"""
+Sends to the printer the G-code files made by process_image_to_gcode.py, and starts one of them.
+"""
+
+import argparse
 import sys
-import uuid
-import urllib.request
-import json
+from pathlib import Path
 
-PRINTER_IP = "192.168.78.50"
-PRINTER_PORT = 7125
+from moonraker import Moonraker, PrinterError, add_connection_options
 
-def upload_gcode(file_path, print_now=False):
-    filename = os.path.basename(file_path)
-    if not os.path.exists(file_path):
-        print(f"Error: {file_path} not found")
-        return False
+OUTPUT_FOLDER = Path(__file__).resolve().parent / "output"
 
-    with open(file_path, "rb") as f:
-        file_bytes = f.read()
+def upload_gcode(printer, path):
+    printer.upload(path.name, path.read_bytes())
+    print(f"Successfully uploaded {path.name} to {printer.host}")
 
-    boundary = f"----WebKitFormBoundary{uuid.uuid4().hex}"
-    
-    parts = []
-    if print_now:
-        parts.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"print\"\r\n\r\ntrue\r\n".encode("utf-8"))
-        
-    parts.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{filename}\"\r\nContent-Type: application/octet-stream\r\n\r\n".encode("utf-8"))
-    parts.append(file_bytes)
-    parts.append(f"\r\n--{boundary}--\r\n".encode("utf-8"))
-    
-    payload = b"".join(parts)
-    url = f"http://{PRINTER_IP}:{PRINTER_PORT}/server/files/upload"
-    
-    req = urllib.request.Request(
-        url,
-        data=payload,
-        headers={
-            "Content-Type": f"multipart/form-data; boundary={boundary}",
-            "Content-Length": str(len(payload))
-        },
-        method="POST"
-    )
-    
+def check_printer_is_ready(printer):
+    job = printer.find_running_job()
+    if job:
+        raise PrinterError(f"the printer is busy ({job}): wait for the end of the job or cancel it")
+    if not set("xyz") <= set(printer.read_object("toolhead").get("homed_axes", "")):
+        raise PrinterError("the axes are not homed: run Home X, Y and Z, then lower the pen onto the paper")
+
+def confirm_contact():
+    """The file takes the position of the pen as contact with the paper: only the user can see if it is."""
+    print("\nThe tip of the pen must be touching the paper every time a file is started.")
+    print("Every job (dry-run included) leaves the pen high: lower it again before starting the next one.")
     try:
-        with urllib.request.urlopen(req, timeout=15.0) as res:
-            res_data = json.loads(res.read().decode("utf-8"))
-            print(f"Successfully uploaded {filename} to {PRINTER_IP}")
-            if print_now:
-                print(f"Print job started on printer!")
-            return True
-    except Exception as e:
-        print(f"Failed to upload: {e}")
-        return False
+        answer = input("Is the tip touching the paper now? [y/N] ")
+    except EOFError:
+        answer = ""
+    return answer.strip().lower() in ("y", "yes", "s", "si", "sì")
+
+def main():
+    parser = argparse.ArgumentParser(description="Sends the G-code files made by process_image_to_gcode.py to the printer")
+    parser.add_argument("action", choices=["dryrun", "draw", "upload_only"],
+                        help="Start the test in air, start the real drawing, or upload both files without starting")
+    parser.add_argument("--name", default="3130_hornet", help="Beginning of the names of the files (default: 3130_hornet)")
+    parser.add_argument("--folder", type=Path, default=OUTPUT_FOLDER, help="Folder of the files (default: cli/output)")
+    parser.add_argument("--yes", action="store_true", help="Start without asking if the tip is touching the paper")
+    add_connection_options(parser)
+    args = parser.parse_args()
+
+    kinds = ["dryrun", "draw"] if args.action == "upload_only" else [args.action]
+    files = [args.folder / f"{args.name}_{kind}.gcode" for kind in kinds]
+    for path in files:
+        if not path.exists():
+            sys.exit(f"ERROR: {path} not found. Run process_image_to_gcode.py to create it.")
+
+    printer = Moonraker(args.host, args.port)
+    is_start = args.action != "upload_only"
+    if is_start:
+        check_printer_is_ready(printer)
+        if not args.yes and not confirm_contact():
+            sys.exit("Not started: lower the pen onto the paper and try again.")
+
+    for path in files:
+        upload_gcode(printer, path)
+    if is_start:
+        # The job begins only when the whole file is on the printer
+        printer.post("/printer/print/start", {"filename": files[0].name})
+        print("Print job started on printer!")
 
 if __name__ == "__main__":
-    action = sys.argv[1] if len(sys.argv) > 1 else "upload_both"
-    
-    if action == "dryrun":
-        print("Uploading and STARTING Dry-Run...")
-        upload_gcode("3130_hornet_dryrun.gcode", print_now=True)
-    elif action == "draw":
-        print("Uploading and STARTING Real Drawing...")
-        upload_gcode("3130_hornet_draw.gcode", print_now=True)
-    elif action == "upload_only":
-        print("Uploading both files without starting...")
-        upload_gcode("3130_hornet_dryrun.gcode", print_now=False)
-        upload_gcode("3130_hornet_draw.gcode", print_now=False)
-    else:
-        # Default: upload both, start the real drawing as requested by user
-        upload_gcode("3130_hornet_dryrun.gcode", print_now=False)
-        upload_gcode("3130_hornet_draw.gcode", print_now=True)
-
+    try:
+        main()
+    except (PrinterError, OSError) as error:
+        sys.exit(f"ERROR: {error}")

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made by tools/make_samples.py -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160mm" height="110mm" viewBox="0 0 160 110">
+  <title>Barca a vela</title>
+  <desc>Forme colorate, con una sopra l'altra, per provare i riempimenti e i colori.</desc>
+  <g id="cielo">
+    <circle cx="126" cy="27" r="13" fill="#f59e0b" stroke="#f59e0b" stroke-width="0.8" stroke-linejoin="round" />
+    <path d="M142.5 27L148 27M141.244 33.314L146.325 35.419M137.667 38.667L141.556 42.556M132.314 42.244L134.419 47.325M126 43.5L126 49M119.686 42.244L117.581 47.325M114.333 38.667L110.444 42.556M110.756 33.314L105.675 35.419M109.5 27L104 27M110.756 20.686L105.675 18.581M114.333 15.333L110.444 11.444M119.686 11.756L117.581 6.675M126 10.5L126 5M132.314 11.756L134.419 6.675M137.667 15.333L141.556 11.444M141.244 20.686L146.325 18.581" fill="none" stroke="#f59e0b" stroke-width="0.8" stroke-linecap="round" />
+    <path d="M122 47h34a7 7 0 0 0 1 -14a9.5 9.5 0 0 0 -17 -4.5a7.5 7.5 0 0 0 -13 4a7.3 7.3 0 0 0 -5 14.5Z" fill="#ffffff" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" />
+    <path d="M12 30h34a7 7 0 0 0 1 -14a9.5 9.5 0 0 0 -17 -4.5a7.5 7.5 0 0 0 -13 4a7.3 7.3 0 0 0 -5 14.5Z" fill="#ffffff" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" />
+    <path d="M40 45q3.5 -4 7 0q3.5 -4 7 0M24 54q3 -3.4 6 0q3 -3.4 6 0M96 14q3 -3.4 6 0q3 -3.4 6 0" fill="none" stroke="#000000" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="mare-lontano">
+    <path d="M0 78Q10 73 20 78Q30 73 40 78Q50 73 60 78Q70 73 80 78Q90 73 100 78Q110 73 120 78Q130 73 140 78Q150 73 160 78V110H0Z" fill="#2563eb" stroke="#2563eb" stroke-width="0.8" stroke-linejoin="round" />
+  </g>
+  <g id="barca">
+    <path d="M77 6V74H79.4V6Z" fill="#000000" stroke="none" />
+    <path d="M79.4 6L95 9.5L79.4 14Z" fill="#dc2626" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" />
+    <path d="M75 12C70 34 58 54 40 68H75Z" fill="#ffffff" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" />
+    <path d="M68.9 32.2C65.8 39.4 61.6 46.2 56.4 52.5H75V32.2Z" fill="#dc2626" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" />
+    <path d="M81.5 18C96 32 106 50 110 68H81.5Z" fill="#f59e0b" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" />
+    <path d="M34 74H122L112 92H48Q38 88 34 74Z" fill="#dc2626" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" />
+    <path d="M34 74H122L119.8 78H35.4Z" fill="#ffffff" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" />
+    <circle cx="62" cy="83.5" r="2.6" fill="#ffffff" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" />
+    <circle cx="78" cy="83.5" r="2.6" fill="#ffffff" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" />
+    <circle cx="94" cy="83.5" r="2.6" fill="#ffffff" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" />
+  </g>
+  <g id="mare-vicino">
+    <path d="M0 92Q16 85 32 92Q48 85 64 92Q80 85 96 92Q112 85 128 92Q144 85 160 92V110H0Z" fill="#2563eb" stroke="#2563eb" stroke-width="0.8" stroke-linejoin="round" />
+    <path d="M14 101q4 -4 8 0t8 0M66 103q4 -4 8 0t8 0M118 100q4 -4 8 0t8 0" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" />
+  </g>
+</svg>

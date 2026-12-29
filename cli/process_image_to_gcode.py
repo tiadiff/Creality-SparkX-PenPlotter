@@ -1,26 +1,54 @@
 """
 Creality SparkX i7 - Marker-Optimized Pen Plotter Pipeline
-Input: 3130.jpg (F/A-18C Hornet)
+Turns a photo into strokes for a felt-tip pen. Without a photo it uses samples/3130.jpg, an F/A-18C Hornet.
+The app does the same without Python and with a preview: this script remains for whoever wants to change the steps.
 Features:
-- CLAHE-enhanced structural edges (complete nose, cockpit, wings, stabilizers)
+- CLAHE-enhanced structural edges
 - Marker-friendly filtering (eliminates micro-dots that bleed into paper, merges double lines)
 - Strict safety margins (drawing is >= 15mm from paper edges on a 200x150mm sheet)
-- Safe Initial Pen Lift: Lifts Z from 5.0 to 8.0mm at center BEFORE homing X/Y
-- Produces: Dry-Run G-Code, Real Draw G-Code, Interactive HTML Visualizer
+- Safe Initial Pen Lift: Lifts Z from 5.0 to 8.0mm BEFORE any horizontal move. The axes must already be homed
+- Produces: Dry-Run G-Code, Real Draw G-Code, Interactive HTML Visualizer, in cli/output
 """
 
-import os
+import argparse
 import math
+import sys
+from pathlib import Path
+
 import cv2
 import numpy as np
 
-def extract_marker_optimized_paths(image_path):
-    img = cv2.imread(image_path)
-    if img is None:
-        raise FileNotFoundError(f"Image not found: {image_path}")
+HERE = Path(__file__).resolve().parent
+OUTPUT_FOLDER = HERE / "output"
+SAMPLE_PHOTO = HERE.parent / "samples" / "3130.jpg"
 
-    # 1. Crop to the aircraft (removing bottom banner and runway clutter)
-    crop = img[10:265, 8:495]
+# Of the sample photo: what is around the aircraft (left, top, right, bottom in pixels of the photo) and the clutter that
+# remains (the same four, as parts of the width and of the height of what is left)
+SAMPLE_CROP = (8, 10, 495, 265)
+SAMPLE_CLUTTER = [(0, 0.55, 0.07, 1), (0, 0.93, 1, 1), (0.88, 0, 1, 0.08)]
+
+def read_photo(image_path):
+    """cv2.imread does not open a path with accented letters on Windows, and only says that it found nothing."""
+    try:
+        content = np.fromfile(str(image_path), dtype=np.uint8)
+    except OSError as error:
+        sys.exit(f"Error: {error}")
+    image = cv2.imdecode(content, cv2.IMREAD_COLOR) if content.size else None
+    if image is None:
+        sys.exit(f"Error: '{image_path}' is not a picture that can be read.")
+    return image
+
+def extract_marker_optimized_paths(image_path, crop_box=None, clutter=()):
+    img = read_photo(image_path)
+
+    # 1. Crop to the subject
+    if crop_box:
+        left, top, right, bottom = crop_box
+        crop = img[max(0, top):bottom, max(0, left):right]
+    else:
+        crop = img
+    if crop.size == 0:
+        sys.exit("Error: nothing of the photo is inside the crop.")
     h_c, w_c = crop.shape[:2]
 
     # 2. Upscale 3x to ensure smooth, organic curves instead of pixel staircasing
@@ -40,10 +68,9 @@ def extract_marker_optimized_paths(image_path):
     # 5. Canny edge detection
     edges = cv2.Canny(smooth, 40, 110)
 
-    # 6. Mask out ground clutter (left side ground blocks, lower runway, top watermark)
-    edges[int(target_h * 0.55):, 0:int(target_w * 0.07)] = 0
-    edges[int(target_h * 0.93):, :] = 0
-    edges[0:int(target_h * 0.08), int(target_w * 0.88):] = 0
+    # 6. Mask out the clutter
+    for left, top, right, bottom in clutter:
+        edges[int(target_h * top):int(target_h * bottom), int(target_w * left):int(target_w * right)] = 0
 
     # 7. Bridge small gaps so lines are cohesive
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
@@ -168,7 +195,7 @@ def generate_plotter_gcode(paths, filename,
     Generates G-code with strict pen safety:
     1. G92 Z5.0 (Calibrate touch height at current pen position)
     2. G1 Z8.0 F800 (LIFT PEN 3mm OFF SHEET BEFORE ANY HORIZONTAL MOVE!)
-    3. G28 X Y (Home X/Y while pen is safely in the air)
+    3. Straight to the first stroke: the axes must already be homed, and send_to_printer.py checks it
     """
     if dry_run:
         actual_z_draw = z_draw + 5.0    # 10.0 mm (air test)
@@ -181,17 +208,23 @@ def generate_plotter_gcode(paths, filename,
 
     lines = [
         "; ==================================================================",
-        "; Creality SparkX i7 - F/A-18C Hornet Pen Plotter G-Code",
+        "; Creality SparkX i7 - Pen Plotter G-Code",
         mode_str,
         f"; Bed: {bed_w}x{bed_h} mm | Sheet: {paper_w}x{paper_h} mm (Centered)",
+        "; !!! EVERY TIME YOU START THIS FILE THE PEN TIP MUST BE TOUCHING THE PAPER !!!",
+        "; Home the axes with the application (or G28 PEN1 in the console), and lower the pen to the paper.",
+        "; Then start it from Fluidd (port 4408 of the printer).",
+        "; NOT from the screen of the printer: it prepares a 3D print first, touching the bed and heating the nozzle.",
         "; ==================================================================\n",
         "; --- SAFETY: DISABLE SENSORS AND HEATERS ---",
         "SET_FILAMENT_SENSOR SENSOR=filament_sensor ENABLE=0 ; Disable filament runout sensor",
         "M104 S0 ; Extruder heater OFF",
         "M140 S0 ; Bed heater OFF",
         "M106 S0 ; Part cooling fan OFF",
+        "BED_MESH_CLEAR ; The pen does not follow the bed as the nozzle has measured it",
         "G90     ; Absolute Positioning",
-        "G21     ; Millimeters\n",
+        "G21     ; Millimeters",
+        "M220 S100 ; Speeds as written here, whatever the last print has left\n",
         "; --- CRITICAL: LIFT PEN BEFORE ANY HORIZONTAL MOVE ---",
         f"G92 Z{z_draw:.2f} ; Register current position as Z={z_draw:.2f}mm (pen touching sheet)",
         f"G1 Z{actual_z_travel:.2f} F800 ; LIFT PEN OFF THE SHEET IMMEDIATELY!",
@@ -239,7 +272,7 @@ def generate_interactive_preview(paths, filename,
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<title>SparkX i7 - F/A-18C Hornet Plotter Preview</title>
+<title>SparkX i7 - Pen Plotter Preview</title>
 <style>
   body {{ font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f1f5f9; display: flex; flex-direction: column; align-items: center; padding: 20px; margin: 0; }}
   h2 {{ color: #38bdf8; margin-bottom: 6px; }}
@@ -253,7 +286,7 @@ def generate_interactive_preview(paths, filename,
 </style>
 </head>
 <body>
-  <h2>F/A-18C Hornet Pen Plotter Preview</h2>
+  <h2>Pen Plotter Preview</h2>
   <div class="subtitle">Creality SparkX i7 (260x260 mm) | Foglio: 200x150 mm al centro</div>
   <div class="card">
     <canvas id="preview" width="600" height="600"></canvas>
@@ -361,49 +394,41 @@ def generate_interactive_preview(paths, filename,
         f.write(html)
     print(f"Saved Interactive Preview: {filename}")
 
-if __name__ == "__main__":
-    img_file = "3130.jpg" if os.path.exists("3130.jpg") else "3130.png"
-    print(f"Processing image: {img_file}...")
-    
-    raw_paths, orig_w, orig_h = extract_marker_optimized_paths(img_file)
+def main():
+    parser = argparse.ArgumentParser(description="Turns a photo into G-code for a pen on the SparkX i7")
+    parser.add_argument("photo", nargs="?", help="Photo to draw (default: samples/3130.jpg)")
+    parser.add_argument("--crop", type=int, nargs=4, metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"),
+                        help="Part of the photo to draw, in pixels (default: all of it)")
+    parser.add_argument("--name", help="Beginning of the names of the files (default: that of the photo)")
+    parser.add_argument("-d", "--output-folder", default=str(OUTPUT_FOLDER), help="Folder of the files (default: cli/output)")
+    args = parser.parse_args()
+
+    is_sample = args.photo is None
+    photo = SAMPLE_PHOTO if is_sample else Path(args.photo)
+    name = args.name or ("3130_hornet" if is_sample else photo.stem)
+    is_known = is_sample and not args.crop
+    crop_box = SAMPLE_CROP if is_known else args.crop
+    folder = Path(args.output_folder)
+    folder.mkdir(parents=True, exist_ok=True)
+
+    print(f"Processing image: {photo}...")
+    raw_paths, orig_w, orig_h = extract_marker_optimized_paths(photo, crop_box, SAMPLE_CLUTTER if is_known else ())
+    if not raw_paths:
+        sys.exit("Error: no line long enough for a pen was found in this photo.")
     ordered_paths = optimize_path_order(raw_paths)
-    
-    scaled_paths = scale_and_center_to_paper(
-        ordered_paths, 
-        orig_w=orig_w, 
-        orig_h=orig_h, 
-        bed_w=260.0, 
-        bed_h=260.0, 
-        paper_w=200.0, 
-        paper_h=150.0, 
-        margin=15.0
-    )
-    
-    # 1. Generate Dry-Run G-Code (Z=10mm)
-    generate_plotter_gcode(
-        scaled_paths, 
-        "3130_hornet_dryrun.gcode", 
-        z_draw=5.0, 
-        z_travel=8.0, 
-        dry_run=True
-    )
-    
-    # 2. Generate Real Drawing G-Code (Z=5.0mm)
-    generate_plotter_gcode(
-        scaled_paths, 
-        "3130_hornet_draw.gcode", 
-        z_draw=5.0, 
-        z_travel=8.0, 
-        dry_run=False
-    )
-    
-    # 3. Generate Interactive Visual Preview
-    generate_interactive_preview(
-        scaled_paths, 
-        "3130_hornet_preview.html", 
-        bed_w=260.0, 
-        bed_h=260.0, 
-        paper_w=200.0, 
-        paper_h=150.0
-    )
+    scaled_paths = scale_and_center_to_paper(ordered_paths, orig_w, orig_h)
+
+    # 1. Test in air (Z=10mm)   2. Real drawing (Z=5mm)   3. Preview for the browser
+    generate_plotter_gcode(scaled_paths, folder / f"{name}_dryrun.gcode", dry_run=True)
+    generate_plotter_gcode(scaled_paths, folder / f"{name}_draw.gcode", dry_run=False)
+    generate_interactive_preview(scaled_paths, folder / f"{name}_preview.html")
+
     print("\nPlotter generation complete!")
+    print("IMPORTANT: every time you start one of these files, lower the pen until the tip touches the paper first.")
+    print("The file takes that position as contact height, and every job (dry-run included) leaves the pen high.")
+
+if __name__ == "__main__":
+    try:
+        main()
+    except OSError as error:
+        sys.exit(f"Error: {error}")

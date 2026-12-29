@@ -1,0 +1,55 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Dark. The two files have the same names: AppTheme replaces one with the other while the app is running -->
+
+    <!-- SURFACES -->
+    <SolidColorBrush x:Key="WindowBrush" Color="#0f172a"/>
+    <SolidColorBrush x:Key="PanelBrush" Color="#1e293b"/>
+    <SolidColorBrush x:Key="SideBrush" Color="#182234"/>
+    <SolidColorBrush x:Key="LineBrush" Color="#334155"/>
+    <SolidColorBrush x:Key="EdgeBrush" Color="#475569"/>
+    <SolidColorBrush x:Key="ButtonBrush" Color="#334155"/>
+    <SolidColorBrush x:Key="ButtonHoverBrush" Color="#475569"/>
+    <SolidColorBrush x:Key="KnobBrush" Color="#f8fafc"/>
+    <SolidColorBrush x:Key="VeilBrush" Color="#cc0b1220"/>
+
+    <!-- TEXT. "OnColor" is for what is written over a button or a message with a color of its own -->
+    <SolidColorBrush x:Key="TextBrush" Color="#f8fafc"/>
+    <SolidColorBrush x:Key="SoftTextBrush" Color="#cbd5e1"/>
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#94a3b8"/>
+    <SolidColorBrush x:Key="OnColorBrush" Color="#f8fafc"/>
+
+    <!-- ACTIONS -->
+    <SolidColorBrush x:Key="AccentBrush" Color="#38bdf8"/>
+    <SolidColorBrush x:Key="PrimaryBrush" Color="#0274b0"/>
+    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#075f91"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#b45309"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="#dc2626"/>
+    <SolidColorBrush x:Key="DangerHoverBrush" Color="#b91c1c"/>
+    <SolidColorBrush x:Key="InvalidBrush" Color="#7f1d1d"/>
+    <SolidColorBrush x:Key="OnColorHoverBrush" Color="#33000000"/>
+
+    <!-- STATES -->
+    <SolidColorBrush x:Key="GoodBrush" Color="#10b981"/>
+    <SolidColorBrush x:Key="AttentionBrush" Color="#fbbf24"/>
+    <SolidColorBrush x:Key="BadBrush" Color="#ef4444"/>
+    <SolidColorBrush x:Key="PlotterModeBrush" Color="#4f46e5"/>
+    <SolidColorBrush x:Key="PrintingModeBrush" Color="#047857"/>
+    <SolidColorBrush x:Key="OtherModeBrush" Color="#475569"/>
+
+    <!-- PREVIEW: the bed and what is on it -->
+    <SolidColorBrush x:Key="BedBrush" Color="#182234"/>
+    <SolidColorBrush x:Key="BedGridBrush" Color="#263348"/>
+    <SolidColorBrush x:Key="BedEdgeBrush" Color="#475569"/>
+    <SolidColorBrush x:Key="BedTextBrush" Color="#94a3b8"/>
+    <SolidColorBrush x:Key="PaperBrush" Color="#f8fafc"/>
+    <SolidColorBrush x:Key="MarginBrush" Color="#86efac"/>
+    <SolidColorBrush x:Key="CenterBrush" Color="#10b981"/>
+    <SolidColorBrush x:Key="StrokeBrush" Color="#0284c7"/>
+    <SolidColorBrush x:Key="InkBrush" Color="#0f172a"/>
+    <SolidColorBrush x:Key="OtherInkBrush" Color="#cbd5e1"/>
+    <SolidColorBrush x:Key="TravelBrush" Color="#f43f5e"/>
+    <SolidColorBrush x:Key="PenBrush" Color="#f59e0b"/>
+
+</ResourceDictionary>

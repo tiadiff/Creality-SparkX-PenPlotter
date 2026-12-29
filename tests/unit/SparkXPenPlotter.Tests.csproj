@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- No test framework and no package to download: a console program that ends with the number of failed checks -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <BaseOutputPath>$(RepositoryRoot)bin\tests\</BaseOutputPath>
+    <StartupObject>Program</StartupObject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SparkXPenPlotter\SparkXPenPlotter.csproj" />
+  </ItemGroup>
+
+</Project>

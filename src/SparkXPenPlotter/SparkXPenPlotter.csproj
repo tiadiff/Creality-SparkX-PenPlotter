@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <BaseOutputPath>$(RepositoryRoot)bin\</BaseOutputPath>
+    <Version>1.3.0</Version>
+    <AssemblyVersion>1.3.0.0</AssemblyVersion>
+    <FileVersion>1.3.0.0</FileVersion>
+    <AssemblyTitle>SparkX Pen Plotter Studio</AssemblyTitle>
+    <Product>SparkX Pen Plotter Studio</Product>
+    <Description>Turns a Creality SparkX i7 into a pen plotter</Description>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <!-- Made by tools\make_icon.py -->
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <!-- The drawings of the menu "Esempi", and the manual of the menu with the three dots. Made by the scripts in tools -->
+  <ItemGroup>
+    <None Include="$(RepositoryRoot)samples\*.svg;$(RepositoryRoot)samples\*.dxf" LinkBase="samples" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(RepositoryRoot)docs\Guida_utente.pdf" LinkBase="docs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

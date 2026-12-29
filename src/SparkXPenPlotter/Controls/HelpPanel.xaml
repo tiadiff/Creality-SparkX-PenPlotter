@@ -1,0 +1,101 @@
+<UserControl x:Class="SparkXPenPlotter.Controls.HelpPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource VeilBrush}" Foreground="{DynamicResource TextBrush}"
+             KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Contained">
+    <UserControl.Resources>
+        <Style x:Key="Chapter" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+        <Style x:Key="Explanation" TargetType="TextBlock" BasedOn="{StaticResource Label}">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="LineHeight" Value="18"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" CornerRadius="10"
+            MaxWidth="900" Margin="24,16" Padding="26,20" VerticalAlignment="Center">
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
+                <TextBlock Style="{StaticResource Icon}" Text="&#xE897;" FontSize="20" Foreground="{DynamicResource AccentBrush}" Margin="0,2,12,0"/>
+                <TextBlock Text="Guida rapida" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </DockPanel>
+
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                <Button x:Name="BtnCloseHelp" DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="Chiudi" Padding="20,9"
+                        Click="BtnCloseHelp_Click"/>
+                <Button x:Name="BtnManual" DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Tag="&#xE8A5;" Content="Guida completa (PDF)"
+                        Margin="0,0,8,0" Click="BtnManual_Click"/>
+                <TextBlock x:Name="TxtVersion" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
+            </DockPanel>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <Grid Margin="0,0,10,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="36"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel>
+                        <TextBlock Text="Dal file al foglio" Style="{StaticResource Chapter}"/>
+                        <TextBlock Style="{StaticResource Explanation}" Margin="0,0,0,14">
+                            <Run Text="Vuoi essere accompagnato? «Procedura guidata», in alto, fa fare tutto un piccolo passo alla volta."/>
+                            <Run Text="Da soli si fa così:"/>
+                        </TextBlock>
+                        <ItemsControl x:Name="Steps" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,0,0,14">
+                                        <Grid Width="26" Height="26" VerticalAlignment="Top" Margin="0,1,13,0">
+                                            <Ellipse Fill="{DynamicResource PrimaryBrush}"/>
+                                            <TextBlock Text="{Binding Number}" FontWeight="Bold" Foreground="{DynamicResource OnColorBrush}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                            <TextBlock Text="{Binding Text}" Style="{StaticResource Explanation}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Tastiera e mouse" Style="{StaticResource Chapter}"/>
+                        <ItemsControl x:Name="Shortcuts" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,0,0,7">
+                                        <Border MinWidth="86" VerticalAlignment="Top" Margin="0,0,12,0" Padding="7,2"
+                                                CornerRadius="4" BorderThickness="1"
+                                                Background="{DynamicResource SideBrush}" BorderBrush="{DynamicResource LineBrush}">
+                                            <TextBlock Text="{Binding Keys}" FontSize="12" HorizontalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock Text="{Binding Text}" Style="{StaticResource Explanation}" Margin="0,2,0,0"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="Se qualcosa va storto" Style="{StaticResource Chapter}" Margin="0,14,0,10"/>
+                        <ItemsControl x:Name="Remedies" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,10">
+                                        <TextBlock Text="{Binding Keys}" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                        <TextBlock Text="{Binding Text}" Style="{StaticResource Explanation}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</UserControl>

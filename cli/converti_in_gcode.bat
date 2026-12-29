@@ -1,38 +1,55 @@
 @echo off
-setlocal
+setlocal disabledelayedexpansion
 
 echo ======================================================
 echo    SPARKX i7 - PEN PLOTTER G-CODE GENERATOR
 echo ======================================================
 echo.
 
+set "ERRORE="
+set "SVG=%~f1"
+for %%F in ("%~f1") do set "CARTELLA=%%~dpF"
 if "%~1"=="" (
-    echo Nessun file SVG specificato. Genero il test di calibrazione...
-    python pen_plotter.py --dry-run
-    python pen_plotter.py
+    echo Nessun file SVG specificato: uso il disegno di calibrazione.
+    for %%F in ("%~dp0..\samples\calibrazione.svg") do set "SVG=%%~fF"
+    set "CARTELLA=%~dp0output\"
+)
+for %%F in ("%SVG%") do set "NOME=%%~nF"
+echo Elaborazione file: "%SVG%"
+
+rem I file vengono creati accanto al disegno, quelli di prova nella cartella output
+if not exist "%CARTELLA%" mkdir "%CARTELLA%"
+pushd "%CARTELLA%" || set "ERRORE=1"
+
+if not defined ERRORE (
     echo.
-    echo Creati:
-    echo  - sample_calibration_dryrun.gcode (Test in aria Z=10mm)
-    echo  - sample_calibration_draw.gcode   (Disegno reale Z=5mm)
-    echo  - sample_calibration_preview.html (Anteprima visuale)
-    start sample_calibration_preview.html
-) else (
-    echo Elaborazione file: %~nx1
-    echo Genero versione Dry-Run (Test di sicurezza in aria)...
-    python pen_plotter.py "%~1" --dry-run
-    echo Genero versione Reale (Disegno su carta)...
-    python pen_plotter.py "%~1"
-    
-    set "PREVIEW_FILE=%~dpn1_preview.html"
-    if exist "%PREVIEW_FILE%" (
-        echo Apro anteprima nel browser...
-        start "" "%PREVIEW_FILE%"
-    )
+    echo Genero versione Dry-Run, il test di sicurezza in aria...
+    python "%~dp0pen_plotter.py" "%SVG%" --dry-run || set "ERRORE=1"
+)
+if not defined ERRORE (
+    echo.
+    echo Genero versione Reale, il disegno su carta...
+    python "%~dp0pen_plotter.py" "%SVG%" || set "ERRORE=1"
 )
 
 echo.
 echo ======================================================
-echo Operazione completata!
+if defined ERRORE (
+    echo ERRORE: conversione non riuscita, leggi il messaggio qui sopra.
+) else (
+    echo Operazione completata! Creati in "%CARTELLA%":
+    echo  - "%NOME%_dryrun.gcode"  Test in aria, 5 mm sopra il foglio
+    echo  - "%NOME%_draw.gcode"    Disegno reale
+    echo  - "%NOME%_preview.html"  Anteprima visuale
+    echo.
+    echo IMPORTANTE: prima di avviare OGNI file abbassa la penna finche' la punta
+    echo tocca il foglio. Il file prende quella posizione come altezza di contatto,
+    echo e dopo ogni lavoro, test in aria compreso, la penna resta alta.
+    start "" "%NOME%_preview.html"
+)
 echo ======================================================
 pause
 
+popd
+if defined ERRORE exit /b 1
+exit /b 0

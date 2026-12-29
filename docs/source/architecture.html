@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SparkX Pen Plotter Studio - parts of the program</title>
+<!-- Drawn by tools/make_manual.py in docs/images/architecture.png -->
+<style>
+  :root { --ink: #e2e8f0; --muted: #94a3b8; --panel: #1e293b; --deep: #0f172a; --line: #334155; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1600px; height: 776px; padding: 34px 40px; background: #0b1220; color: var(--ink); font: 15px/1.42 "Segoe UI", sans-serif; }
+  header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 22px; }
+  h1 { font-size: 27px; font-weight: 700; color: #38bdf8; letter-spacing: .2px; }
+  header p { color: var(--muted); }
+  .flow { display: grid; grid-template-columns: 1fr 26px 1fr 26px 1fr 26px 1fr 26px 1fr; align-items: stretch; height: 416px; }
+  .arrow { align-self: center; text-align: center; font-size: 24px; color: #64748b; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; border-top: 4px solid var(--accent); }
+  h2 { font-size: 17px; color: var(--accent); margin-bottom: 11px; }
+  .box { background: var(--deep); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; margin-bottom: 9px; }
+  .box:last-child { margin-bottom: 0; }
+  .box b { display: block; font-size: 14.5px; }
+  .box span { color: var(--muted); font-size: 13.2px; display: block; line-height: 1.34; }
+  .base { display: grid; grid-template-columns: 1.55fr 1fr; gap: 22px; margin-top: 24px; }
+  .base section { padding: 14px 16px; }
+  .row { display: grid; gap: 10px; }
+  .row .box { margin: 0; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>SparkX Pen Plotter Studio</h1>
+    <p>From a file to the pen. The names are those of the classes in <b>src/SparkXPenPlotter</b>.</p>
+  </header>
+  <div class="flow">
+    <section style="--accent:#38bdf8">
+      <h2>1 · Import</h2>
+      <div class="box"><b>SvgParser · SvgStyle</b><span>paths, shapes, style sheets, colors, text</span></div>
+      <div class="box"><b>DxfParser</b><span>lines, arcs, splines, hatches, blocks, dimensions</span></div>
+      <div class="box"><b>ImageVectorizer</b><span>edges of a photo</span></div>
+      <div class="box"><b>ImageShader</b><span>shades as hatching or waves</span></div>
+      <div class="box"><b>StrokeFont · OutlineFont</b><span>text typed in the window</span></div>
+    </section>
+    <div class="arrow">➜</div>
+    <section style="--accent:#a78bfa">
+      <h2>2 · Drawing</h2>
+      <div class="box"><b>PenSet</b><span>similar colors share a pen, from the lightest to the darkest</span></div>
+      <div class="box"><b>DrawingLayout</b><span>size, copies, margins, place on the sheet</span></div>
+      <div class="box"><b>ShapePainter · ShapeMap</b><span>filling, hidden lines</span></div>
+      <div class="box"><b>StrokeOptimizer · StrokeRoute</b><span>no line twice, short travels, joined strokes</span></div>
+    </section>
+    <div class="arrow">➜</div>
+    <section style="--accent:#f59e0b">
+      <h2>3 · Job</h2>
+      <div class="box"><b>GCodeGenerator</b><span>heaters off, the pen is lifted before anything else, moves of half a second at most, duration of each one</span></div>
+      <div class="box"><b>PlotJob</b><span>which stroke is drawn at each byte of the file</span></div>
+      <div class="box"><b>DrawingExport</b><span>the sheet at real size: SVG, PNG</span></div>
+    </section>
+    <div class="arrow">➜</div>
+    <section style="--accent:#34d399">
+      <h2>4 · Printer</h2>
+      <div class="box"><b>PlotterSession</b><span>one operation at a time; height of the paper, also with the motors off</span></div>
+      <div class="box"><b>PlotRun</b><span>follows the job, remembers where it stopped</span></div>
+      <div class="box"><b>HardwareModeSwitcher</b><span>plotter mode and back, with backup and check</span></div>
+      <div class="box"><b>MoonrakerClient · PrinterFinder</b><span>HTTP on port 7125, search on the network</span></div>
+    </section>
+    <div class="arrow">➜</div>
+    <section style="--accent:#f87171">
+      <h2>SparkX i7</h2>
+      <div class="box"><b>Moonraker ➜ Klipper</b><span>virtual SD card, moves, offsets</span></div>
+      <div class="box"><b>X · head</b><span>left and right, with the pen on its front</span></div>
+      <div class="box"><b>Y · bed</b><span>back and forth, with the sheet</span></div>
+      <div class="box"><b>Z · two screws</b><span>pen down at 5 mm, up at 8 mm, at rest at 23 mm</span></div>
+    </section>
+  </div>
+  <div class="base">
+    <section style="--accent:#0ea5e9">
+      <h2>Window</h2>
+      <div class="row" style="grid-template-columns: repeat(4, 1fr)">
+        <div class="box"><b>PlotWizard · PlotterGuide</b><span>find the next step: a page of the guided procedure, or the main button</span></div>
+        <div class="box"><b>MainWindow · WizardPanel</b><span>four cards and the advanced settings, or one thing at a time</span></div>
+        <div class="box"><b>PlotPreview · WizardScene</b><span>sheet, strokes, live pen; a moving picture of what to do</span></div>
+        <div class="box"><b>HelpPanel · AppTheme</b><span>quick guide, dark and light colors</span></div>
+      </div>
+    </section>
+    <section style="--accent:#94a3b8">
+      <h2>On the disk</h2>
+      <div class="row" style="grid-template-columns: repeat(3, 1fr)">
+        <div class="box"><b>PreferencesStore</b><span>choices of the user, contact</span></div>
+        <div class="box"><b>SheetStore · WizardStore</b><span>what is on the sheet and the step reached, to go on after a stop</span></div>
+        <div class="box"><b>ErrorLog</b><span>what nobody expected</span></div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

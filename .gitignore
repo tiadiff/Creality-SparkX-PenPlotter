@@ -11,15 +11,14 @@ project.lock.json
 *.nuget.props
 *.nuget.targets
 
-## Generated test artifacts
-cli/*.gcode
-cli/edges_*.png
-cli/marker_*.png
-cli/clahe_edges.png
-cli/pencil_test.png
-cli/airplane_clean.png
-cli/3130.jpg
-cli/3130_*
-cli/sample_calibration_*
+## Python
+__pycache__/
 
+## Made by the scripts of the cli folder
+cli/output/
 
+## Private photo used to try the image modes
+samples/3130.jpg
+
+## Copies made by FreeCAD when it saves
+*.FCBak

@@ -1,78 +1,63 @@
-# SparkX Pen Plotter Studio: turn a Creality SparkX i7 into a pen plotter
+<p align="center"><img src="docs/images/icon.png" alt="" width="72"></p>
 
-[![Latest release](https://img.shields.io/github/v/release/tiadiff/Creality-SparkX-PenPlotter?label=download&color=2ea44f)](https://github.com/tiadiff/Creality-SparkX-PenPlotter/releases/latest)
-![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
-![.NET 8](https://img.shields.io/badge/.NET-8-512BD4)
-[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+# SparkX Pen Plotter Studio
 
-A Windows application that makes a **Creality SparkX i7** draw on paper with a marker, a ballpoint pen or a fineliner, and then turns it back into a 3D printer. Load an SVG file or a picture, check the strokes on the screen and send the drawing over the network.
+A Windows application that turns a **Creality SparkX i7** into a pen plotter. Open a drawing, follow the button at the bottom of the window, and the printer draws it on paper with a marker, a ballpoint or a fineliner. One click brings back the 3D printing configuration.
 
-![SparkX Pen Plotter Studio on Windows: an SVG file turned into the strokes of a pen, on a sheet in the middle of the bed of a Creality SparkX i7](docs/images/creality-sparkx-i7-pen-plotter.png)
+![The main window, with a drawing ready to start](docs/images/window.png)
 
-**[Download](https://github.com/tiadiff/Creality-SparkX-PenPlotter/releases/latest)** · [Before you start](#before-you-start) · [How to use it](#how-to-use-it) · [Good to know](#good-to-know) · [How it works](#how-it-works)
+| The guided procedure: one thing at a time | The first lines, corrected while it draws |
+| :---: | :---: |
+| ![A page of the guided procedure: the last tenths of a millimeter](docs/images/guided-lower.png) | ![A page of the guided procedure: the drawing has begun](docs/images/guided-lines.png) |
 
-> **This is an experimental project.** It changes two configuration files of the printer and moves a pen very close to the bed. Read [Before you start](#before-you-start), and stay next to the printer while it draws.
+*The interface is in Italian. All the pictures are taken with a simulated printer.*
 
-## Features
+## What it does
 
-- **SVG files and pictures.** An SVG is drawn along its lines. A PNG, JPG or BMP becomes strokes along its edges.
-- **One click to plotter mode, one click to go back.** The original configuration is saved on the printer first.
-- **No heat.** Every drawing begins by turning off the nozzle and the bed.
-- **Preview** of the sheet, the margins, the strokes and the moves with the pen up.
-- **Test in the air.** The same drawing, 5 mm above the paper.
-- **Less travel with the pen up.** The strokes are put in order, and drawn backwards when it is shorter.
-- **Settings for each pen:** marker, fine pen or detailed drawing, with the size of the sheet, the heights and the speeds.
-- **G-code export,** to look at the file or start it yourself.
+- **Takes you by the hand.** The guided procedure goes from the choice of the drawing to the sheet taken off the bed, one small thing at a time: read, do it, press *Prosegui*. It knows what the printer has lost, goes back to make it again, and says why.
+- **Leaves you alone, if you prefer.** In the complete window one main button always performs the next step, and one line says why it is needed. A button that cannot be used now explains the reason in its tooltip.
+- **Draws almost anything.** SVG files with styles, colors and text; DXF files from a CAD; photographs, as edges, hatching or waves; texts typed in the window, with a font that draws each letter with a single stroke.
+- **Writes in series**: place cards, labels, envelopes. Paste a list, and each row gets its place, on one sheet after the other. The sheet can be divided in equal parts, with the marks to cut it, or replaced by a printed tray that holds four cards already cut.
+- **Fills shapes and hides what is behind them**, and draws one color at a time with a guided change of pen.
+- **Protects the pen.** Home Z no longer goes down to the bed, the heaters stay off, and every job begins by lifting the pen. While the printer is set up for the pen, it refuses 3D prints and leveling, whoever asks for them.
+- **Looks before it touches.** *Controlla la stampante* only reads, and says whether that printer can be used with a pen, and why.
+- **Learns the height of the paper once.** Outline, dry run and drawings all use it, even after the printer has turned its motors off at the end of a job.
+- **Can be corrected while it draws**: pressure, speed, pause. A drawing that has been interrupted goes on from where it stopped, also after a power failure or after the application has been closed.
+- **Shows everything first**: simulation on the screen, outline and dry run in the air, a trial line in the margin.
+- **Saves** G-code for the printer, or the sheet at its real size as SVG or PNG.
 
-The interface is in Italian.
+## Quick start
 
-## Before you start
+1. **Mount the pen.** The [`hardware`](hardware/README.md) folder contains a 3D printed holder with elastic leaves, made for the front of the SparkX i7. Two zip ties work too, if the tip is 10–15 mm lower than the nozzle.
+2. **Build and start the application** (see below).
+3. **Follow the guided procedure**, which opens by itself, and press *Prosegui* until the drawing is done. In the complete window the main button does the same: *Apri file…* → *Prepara plotter* → *Azzera assi* → lower the pen until it touches the sheet → *Registra contatto* → *Disegna su carta*.
 
-- **The pen goes beside the nozzle.** Two zip ties or a printed clip are enough. The tip must be 10 to 15 mm lower than the nozzle.
-- **The bed is 260 × 260 mm and moves back and forth.** An A5 sheet fits, an A4 does not. Tape the sheet on every side.
-- **In plotter mode the printer does not know where the bed is.** *Home Z* no longer looks for it: the printer is told that the head is at 25 mm, wherever it is. **Never start a 3D print, a leveling or a calibration in this mode.** Take the pen off and press *Ripristina 3D* first.
-- **Never start a drawing from the screen of the printer.** The screen [prepares a 3D print first](https://github.com/joninitaj/SparkX-i7-Pen-Plotter): it touches the bed and heats the nozzle. Use the application, or Fluidd at `http://<address of the printer>:4408`.
-- **The first time, try everything without the pen.**
+> **The first time with a real printer**, choose *È la prima volta* in the guided procedure: the same steps, with a check after each of them, and without the pen until the head has shown that it does not go down. Chapter 3 of the manual tells them all. So far the application has only worked with a simulated printer, which behaves like the firmware that Creality publishes.
 
-## How to use it
+The complete manual, in Italian, is [`docs/Guida_utente.pdf`](docs/Guida_utente.pdf). In the application, **F1** opens the short one.
 
-1. Install the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0), if you do not have it. Download the ZIP of the [latest release](https://github.com/tiadiff/Creality-SparkX-PenPlotter/releases/latest), extract it and start `SparkXPenPlotter.exe`.
-2. Type the address of the printer and press *Verifica Connessione*.
-3. Press *Prepara Plotter*. The printer restarts in about 15 seconds.
-4. Drop an SVG or a picture on the window. Choose the kind of pen, the size of the sheet and the margin.
-5. From Fluidd, home Z and raise the head until the pen is well above the bed. Then home X and Y, and bring the head to the middle, X 130 and Y 130. Tape the sheet with its center under the tip.
-6. Lower the pen until it just touches the paper. The drawing takes this height as the height of the paper, and lifts the pen before any other move.
-7. Press *Test in Aria (Dry-Run)* to see the drawing in the air.
-8. Lower the pen to the paper again and press *Avvia disegno su carta*.
-9. When you have finished, take the pen off and press *Ripristina 3D*.
+## Three things to know about the SparkX i7
 
-Every drawing starts from a pen that touches the paper, so step 6 is needed before each of them.
+- **The bed moves.** It is a cartesian printer: the head goes left and right, the bed goes back and forth. Fix the sheet well, and expect the *Sposta* arrows to move the bed.
+- **Start saved files from Fluidd** (`http://<address of the printer>:4408`), not from its touchscreen. According to [who has tried it](https://github.com/joninitaj/SparkX-i7-Pen-Plotter), the screen first prepares a 3D print: it touches the bed, heats the nozzle and purges. The jobs sent by the application do not have this problem.
+- **An A4 sheet does not fit** on the 260 × 260 mm bed. An A5 does, and so does an A4 cut to 260 mm.
 
-## Good to know
+More in [The printer](docs/printer.md).
 
-- **If a part of an SVG is missing or out of place,** convert it to plain paths. The application reads paths, lines, rectangles, circles and polygons. It ignores arcs, ellipses, texts and `transform` attributes.
-- **The copies of the configuration are made only once.** After an update of the firmware, and before *Prepara Plotter*, delete `sensorless.cfg.plotter_backup` and `printer.cfg.plotter_backup` from the printer, so that they are made again.
-- *Pausa* and *Annulla* stop a drawing. If something goes wrong, turn the printer off.
+## Documentation
 
-## How it works
+| | |
+| :--- | :--- |
+| [Guida utente (PDF, Italian)](docs/Guida_utente.pdf) | From mounting the pen to solving problems, with pictures |
+| [The printer](docs/printer.md) | What is changed on it, how the height of the paper is kept, the G-code |
+| [How it works](docs/how-it-works.md) | From a file to the strokes: parsing, shading, filling, order of the strokes, time |
+| [Pen holder](hardware/README.md) | Parts to print, assembly, drawings, parametric FreeCAD model |
+| [Tests](tests/README.md) | The simulated printer and the scenarios of the window |
+| [Changes](CHANGELOG.md) | What is new in each version |
 
-- **From a picture to strokes:** a Sobel filter finds the edges, connected pixels become lines, and the Ramer-Douglas-Peucker algorithm removes the points that are not needed.
-- **From strokes to G-code:** the drawing is scaled to fit inside the margins and centered on the bed. Each stroke is followed by the nearest one. `G92` registers the height of the paper, and the pen goes up before the first move.
-- **To the printer:** the application talks to Moonraker on port 7125. *Prepara Plotter* changes the part of `sensorless.cfg` that homes Z and, in `printer.cfg`, the pause when there is no filament. *Ripristina 3D* puts them back. Both restart Klipper.
+## Build and test
 
-The code has no libraries beyond .NET. `MoonrakerClient.cs` talks to the printer, `SvgParser.cs` and `ImageVectorizer.cs` read the drawings, `GCodeGenerator.cs` writes the G-code: they are in [`Services`](Services).
-
-To convert an SVG without the application, `cli/pen_plotter.py` only needs Python:
-
-```powershell
-python cli/pen_plotter.py drawing.svg
-```
-
-It writes the G-code and a page with the preview in the current folder.
-
-## Build from source
-
-With the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) or later:
+Windows 10 or 11 and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), or a later one.
 
 ```powershell
 git clone https://github.com/tiadiff/Creality-SparkX-PenPlotter.git
@@ -80,19 +65,48 @@ cd Creality-SparkX-PenPlotter
 dotnet build -c Release
 ```
 
-The program is `bin\Release\net8.0-windows\SparkXPenPlotter.exe`.
+The program is `bin\Release\net8.0-windows\SparkXPenPlotter.exe`. It has no dependencies other than .NET.
 
-## More for the Creality SparkX i7
+```powershell
+python tests\run_tests.py unit      # calculations, less than a minute
+python tests\run_tests.py window    # the real window against a simulated printer, about ten minutes
+python tools\make_release.py        # the zip of the version, in bin\Release
+```
 
-| Project | What it is for |
+## What is in the repository
+
+| Folder | Contents |
 | :--- | :--- |
-| [CronoPrint](https://github.com/tiadiff/Creality-SparkX-CronoPrint) | Print history, costs, filament spools, statistics and maintenance |
-| [Vision AI](https://github.com/tiadiff/Creality-Print-VisionAI) | Spaghetti detection and a sharper camera inside Creality Print |
-| [Tray widget](https://github.com/tiadiff/creality-sparkx-widgety) | The state of the print next to the Windows clock |
-| [Melody Studio](https://github.com/tiadiff/Creality-PrintMelody) | Your own start, end and alert sounds |
-| [Creality Print optimizer](https://github.com/tiadiff/Creality-SparkX-Optimizer) | Fixes for slow startup, freezes and crashes of Creality Print 7.3 |
-| [CAD and STL models](https://github.com/tiadiff/SPARKX-i7-CFS-Nano-CAD-Files) | The printer with and without CFS Nano, for FreeCAD and Blender |
+| `src/SparkXPenPlotter` | The application: `Views` and `Controls` (window), `Services` (`Import`, `Drawing`, `Printer`, `Storage`), `Models`, `Themes` |
+| `hardware` | The pen holder and its accessories: FreeCAD, STEP, STL, drawings |
+| `samples` | The drawings of the menu *Esempi* |
+| `docs` | Documentation and its pictures |
+| `tests` | Unit tests, simulated printer, scenarios of the window |
+| `tools` | Scripts that make the icon, the samples, the pictures of the documentation, the manual and the zip of a version |
+| `cli` | Python scripts to convert files and to change the mode of the printer without the application |
+
+## Command line
+
+The scripts in `cli` need Python 3 and nothing else, except `process_image_to_gcode.py`, which uses `opencv-python` and `numpy`.
+
+| Script | What it does |
+| :--- | :--- |
+| `pen_plotter.py` | SVG to G-code, with an HTML preview (`--help` lists the options) |
+| `converti_in_gcode.bat` | Drop an SVG on it: dry run, drawing and preview are created next to the file |
+| `process_image_to_gcode.py` | Edges of one photo with OpenCV |
+| `send_to_printer.py` | Uploads a file and, if asked, starts it |
+| `manage_printer_config.py` | Plotter mode, or 3D printing mode with `--restore` |
+
+The files made here register the contact on their own: the tip must be touching the paper **every time** one of them is started.
+
+## Safety
+
+- Take the pen off before going back to 3D printing: **Ripristina stampa 3D** restores a Home Z that touches the bed.
+- Turn off the detection of defects with the camera, on the screen of the printer: it takes the lines of a pen for a print gone wrong, and its pause heats the nozzle. The application turns it off again, but the drawing stops.
+- **Pausa** and **Interrompi** are the ones of the application: those on the screen are made for 3D prints. After a power failure, say no to the printer that offers to go on.
+- Stay near the printer during the first drawing with a new pen, and try **Contorno** or **Prova in aria** first.
+- **Arresto di emergenza** stops everything at once. After it Klipper has to be restarted, the axes homed and the contact registered again.
 
 ## License
 
-[MIT](LICENSE). Creality and SparkX are trademarks of Shenzhen Creality 3D Technology Co., Ltd. This project is not affiliated with Creality.
+MIT, see [LICENSE](LICENSE). *Creality* and *SparkX* are trademarks of their owner: this project is not affiliated with it.

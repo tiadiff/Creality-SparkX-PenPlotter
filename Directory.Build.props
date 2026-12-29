@@ -1,0 +1,18 @@
+<Project>
+
+  <!-- Only for the projects of this repository: whatever else is built inside its folder keeps its own rules -->
+  <PropertyGroup>
+    <RepositoryRoot>$(MSBuildThisFileDirectory)</RepositoryRoot>
+    <IsProjectOfRepository Condition="$(MSBuildProjectDirectory.StartsWith('$(RepositoryRoot)src\'))">true</IsProjectOfRepository>
+    <IsProjectOfRepository Condition="$(MSBuildProjectDirectory.StartsWith('$(RepositoryRoot)tests\'))">true</IsProjectOfRepository>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(IsProjectOfRepository)' == 'true'">
+    <!-- What is built never ends up among the sources: it goes in obj\<project> and in bin, in the root of the repository -->
+    <BaseIntermediateOutputPath>$(RepositoryRoot)obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+</Project>

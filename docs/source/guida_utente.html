@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>SparkX Pen Plotter Studio - Guida utente</title>
+<!-- tools/make_manual.py la trasforma in docs/Guida_utente.pdf -->
+<style>
+  @page { size: A4; margin: 17mm 17mm 18mm; @bottom-left { content: "SparkX Pen Plotter Studio 1.3.0"; font: 8pt "Segoe UI"; color: #64748b; }
+          @bottom-right { content: counter(page); font: 8pt "Segoe UI"; color: #64748b; } }
+  @page cover { margin: 0; @bottom-left { content: ""; } @bottom-right { content: ""; } }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; color: #1e293b; font: 10.2pt/1.5 "Segoe UI", sans-serif; }
+  h1 { font-size: 19pt; line-height: 1.2; color: #0369a1; margin: 0 0 4mm; break-before: page; }
+  h1.first { break-before: auto; }
+  h2 { font-size: 12.5pt; color: #0f172a; margin: 6mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 2.6mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5.5mm; }
+  li { margin-bottom: 1.2mm; }
+  b.ui { color: #0369a1; font-weight: 600; }
+  code { font: 9.2pt Consolas, monospace; background: #eef2f7; border-radius: 3px; padding: 0 1mm; }
+  a { color: #0369a1; }
+  table { border-collapse: collapse; width: 100%; margin: 1mm 0 4mm; font-size: 9.5pt; }
+  th { text-align: left; background: #0f172a; color: white; font-weight: 600; padding: 1.8mm 2.6mm; }
+  td { border-bottom: .3mm solid #dbe3ec; padding: 1.7mm 2.6mm; vertical-align: top; }
+  tr, h2 + table { break-inside: avoid; }
+  td:first-child { font-weight: 600; width: 29%; }
+  .cover { page: cover; height: 297mm; background: #0b1220; color: white; padding: 34mm 20mm 0; }
+  .cover h1 { color: #38bdf8; font-size: 34pt; margin: 6mm 0 2mm; break-before: auto; }
+  .cover p { color: #cbd5e1; font-size: 13pt; }
+  .cover .icon { width: 24mm; }
+  .cover .shot { width: 170mm; border-radius: 3mm; margin-top: 12mm; border: .4mm solid #334155; display: block; }
+  .cover .foot { font-size: 9.5pt; color: #94a3b8; margin-top: 14mm; }
+  .note { background: #eff8ff; border-left: 1.2mm solid #0ea5e9; border-radius: 1.5mm; padding: 2.6mm 4mm; margin: 3mm 0 4mm; break-inside: avoid; }
+  .warn { background: #fff7ed; border-left-color: #f97316; }
+  .note p:last-child { margin: 0; }
+  .step { display: grid; grid-template-columns: 1fr 66mm; gap: 7mm; break-inside: avoid; margin-bottom: 5mm; }
+  .step.wide { grid-template-columns: 1fr 78mm; }
+  .number { display: inline-block; width: 8mm; height: 8mm; line-height: 8mm; border-radius: 50%; background: #0284c7; color: white; text-align: center;
+            font-weight: 700; margin-right: 2.5mm; font-size: 11.5pt; }
+  .step h2 { margin-top: 0; }
+  .crop { border-radius: 2mm; border: .3mm solid #334155; } /* The picture is a background: an image cut by the box left a line at the end of the page */
+  figure { margin: 0 0 4mm; break-inside: avoid; }
+  figure img { width: 100%; border-radius: 2mm; border: .3mm solid #cbd5e1; display: block; }
+  figcaption { font-size: 8.6pt; color: #64748b; margin-top: 1mm; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; padding: 0 9mm; }
+  .two ul { margin-left: -9mm; }
+  .two.small { padding: 0 24mm; gap: 8mm; }
+  .two.small figure { margin-bottom: 0; }
+  .keys td:first-child { width: 42%; }
+  .chapters td:first-child { width: 17%; }
+  .two.wide { padding: 0; }
+  .toc { columns: 2; column-gap: 10mm; font-size: 10.5pt; padding: 0; list-style: none; }
+  .toc li { border-bottom: .3mm solid #e2e8f0; padding: 1.3mm 0; margin: 0; break-inside: avoid; }
+  .toc span { color: #0284c7; font-weight: 700; display: inline-block; width: 7mm; }
+  kbd { white-space: nowrap; font: 9pt "Segoe UI"; background: #e2e8f0; border: .3mm solid #cbd5e1; border-radius: 1mm; padding: 0 1.4mm; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <img class="icon" src="../images/icon.png" alt="">
+  <h1>SparkX Pen Plotter Studio</h1>
+  <p>Guida utente · versione 1.3.0</p>
+  <img class="shot" src="../images/window.png" alt="La finestra del programma">
+  <p class="foot">Trasforma la Creality SparkX i7 in un plotter a penna: apri un disegno, segui il pulsante in basso a destra e la stampante lo traccia sulla carta.</p>
+</div>
+
+<h1>In breve</h1>
+<p>Al primo avvio si apre la <b>procedura guidata</b>: una cosa alla volta, dalla scelta del disegno al foglio finito (capitolo 2). Chi preferisce fare da solo usa la finestra
+completa: <b>il pulsante grande in basso a destra fa sempre la prossima cosa da fare</b>, e la riga accanto dice perché serve. Se un pulsante è spento, passaci sopra con il mouse:
+il suggerimento spiega che cosa manca.</p>
+<ol>
+  <li><b>Monta la penna</b> sulla testina, con la punta 10-15 mm più in basso dell'ugello, e fissa il foglio al piatto.</li>
+  <li><b>Apri un disegno</b>: SVG, DXF, una fotografia, oppure un testo scritto da te.</li>
+  <li><b>Prepara la stampante</b>: basta una volta, e da quel momento non può più schiacciare la penna.</li>
+  <li><b>Fai toccare il foglio alla penna</b> e registra il contatto.</li>
+  <li><b>Disegna.</b></li>
+</ol>
+<p><b>La prima volta con la stampante vera</b> gli stessi passi hanno un controllo dopo ognuno: li fa fare la procedura guidata, e il capitolo 3 li racconta.</p>
+<h2>Contenuto</h2>
+<ul class="toc">
+  <li><span>1</span> Montare la penna e il foglio</li>
+  <li><span>2</span> La procedura guidata</li>
+  <li><span>3</span> La prima volta con la stampante vera</li>
+  <li><span>4</span> Dal file al foglio</li>
+  <li><span>5</span> Che cosa si può disegnare</li>
+  <li><span>6</span> Più colori</li>
+  <li><span>7</span> Mentre disegna</li>
+  <li><span>8</span> Motori spenti, altezza ricordata</li>
+  <li><span>9</span> Se qualcosa va storto</li>
+  <li><span>10</span> Impostazioni avanzate</li>
+  <li><span>11</span> Salvare su file</li>
+  <li><span>12</span> Tornare a stampare in 3D</li>
+  <li><span>13</span> Tastiera, mouse e file del programma</li>
+</ul>
+<h2>Prima di cominciare</h2>
+<div class="note warn">
+  <p><b>Togli sempre la penna prima di tornare alla stampa 3D.</b> In quella modalità la Home Z tocca il piatto e la schiaccerebbe.</p>
+  <p>Con una penna nuova resta vicino alla stampante e prova prima <b class="ui">Contorno</b>: la penna gira in aria attorno al disegno.
+  Se qualcosa non va, <b class="ui">Arresto di emergenza</b> ferma tutto all'istante.</p>
+</div>
+<p>Servono Windows 10 o 11 e la stampante collegata alla stessa rete del computer. Il programma parla solo con lei: non usa Internet.</p>
+<p>Nelle figure di questa guida la stampante è simulata: al posto dell'indirizzo vero si legge <code>127.0.0.1</code>.</p>
+
+<h1>1 · Montare la penna e il foglio</h1>
+<div class="step wide">
+  <div>
+    <p>Nella cartella <code>hardware</code> del progetto c'è un portapenna da stampare in 3D, fatto per la SparkX i7. Si incolla con nastro biadesivo da 1 mm sul
+    frontale della testina e tiene penne da 8 a 16 mm.</p>
+    <p>La penna è appoggiata a due <b>lamine elastiche</b>: può salire di 3,5 mm restando verticale. Così un foglio non perfettamente piano non rovina la punta
+    e il tratto resta uniforme.</p>
+    <p>Per montarlo servono 2 viti M3 × 10 con dado e una vite M4 × 25 a testa esagonale con dado. Fra la vite e la penna va la <b>linguetta</b>, che non
+    lascia segni. Istruzioni, tavole quotate e modelli sono in <code>hardware/README.md</code> e <code>hardware/Tavole_portapenna.pdf</code>.</p>
+    <p>In alternativa bastano due fascette attorno alla testina: la penna deve stare ferma e verticale.</p>
+  </div>
+  <figure><img src="../../hardware/portapenna.png" alt="Il portapenna sulla testina"><figcaption>In blu il portapenna, in arancione pomello e linguetta, in verde dima, fermafoglio e squadra.</figcaption></figure>
+</div>
+<h2>Quanto deve sporgere la punta</h2>
+<p>Circa 12 mm sotto l'ugello: abbastanza da non far toccare all'ugello il foglio o i fermi. Con la <b>dima</b> viene sempre uguale: mettila sul foglio sotto l'ugello,
+abbassa la testina finché la tocca, fai scendere la penna finché la punta tocca il foglio e stringi il pomello. Se usi più penne nello stesso disegno, falle sporgere
+tutte allo stesso modo.</p>
+<h2>Il foglio</h2>
+<ul>
+  <li><b>Il piatto si muove avanti e indietro</b>: il foglio va fissato bene, con nastro di carta o con i fermi magnetici, e con i bordi paralleli a quelli del piatto.</li>
+  <li>Non serve un punto preciso: è la penna che dice al programma dove sta il foglio.</li>
+  <li>Il piatto è di 260 × 260 mm. Un A4 intero non ci sta: usa un A5, oppure taglialo a 260 mm e scrivi le misure in <b class="ui">Foglio</b>.</li>
+</ul>
+
+<h1>2 · La procedura guidata</h1>
+<p>Al primo avvio il programma si apre qui. Ogni pagina chiede <b>una cosa sola</b>: leggi, fai quello che c'è scritto e premi <b class="ui">Prosegui</b>. Se bisogna muovere la stampante
+ci pensa il programma; se serve una mano, la figura mostra dove metterla.</p>
+<figure style="width: 142mm; margin: 0 auto 4mm"><img src="../images/guided-start.png" alt="La prima pagina della procedura guidata">
+<figcaption>La prima pagina. A sinistra i capitoli e quello che il programma sa della stampante; in basso quanta strada è già fatta.</figcaption></figure>
+<table class="chapters">
+  <tr><th>Capitolo</th><th>Che cosa si fa</th></tr>
+  <tr><td>1 · Disegno</td><td>Che cosa disegnare e con che punta; se serve, i caratteri, lo stile di una foto, le penne dei colori.</td></tr>
+  <tr><td>2 · Foglio</td><td>Formato, verso, dimensione, posto e copie. Poi tutto il disegno in pochi secondi, sull'anteprima.</td></tr>
+  <tr><td>3 · Stampante</td><td>Il portapenna, la prova a mano, l'accensione, il piatto libero, la telecamera; il controllo che legge soltanto; la protezione della penna.</td></tr>
+  <tr><td>4 · Assi</td><td>Il primo movimento, senza penna: la testina deve soltanto salire. Se scende, ci si ferma lì.</td></tr>
+  <tr><td>5 · Penna</td><td>Fissare il foglio, montare la penna, stringere il pomello, togliere il cappuccio.</td></tr>
+  <tr><td>6 · Altezza</td><td>Scendere di 10, di 1 e di 0,1 mm, finché la punta sfiora la carta: così si sa dov'è il foglio.</td></tr>
+  <tr><td>7 · Prove</td><td>Una lineetta nel margine, da rifare finché va bene; poi il giro attorno al disegno, in aria.</td></tr>
+  <tr><td>8 · Su carta</td><td>L'ultimo sguardo, le prime linee da correggere, il disegno fino in fondo.</td></tr>
+  <tr><td>9 · Fine</td><td>La penna o il foglio successivi, se ce ne sono. Poi un'altra copia, un altro disegno, oppure di nuovo la stampa 3D.</td></tr>
+</table>
+<div class="two wide">
+  <figure><img src="../images/guided-lower.png" alt="La pagina per abbassare la penna"><figcaption>Gli ultimi decimi: la penna si muove con i pulsanti grandi o con le frecce.</figcaption></figure>
+  <figure><img src="../images/guided-lines.png" alt="La pagina delle prime linee"><figcaption>Le prime linee: si correggono pressione e velocità mentre disegna.</figcaption></figure>
+</div>
+<h2>Che cosa fa da sola</h2>
+<ul>
+  <li><b>Salta quello che non serve.</b> La prima volta sono quasi cinquanta passi, con tutti i controlli. Con una stampante già provata e la penna al suo posto ne restano una quindicina;
+  per un'altra copia bastano quattro.</li>
+  <li><b>Torna indietro quando manca qualcosa</b> e scrive perché: la stampante ha spento i motori, si è riavviata, un altro lavoro ha spostato la testina.</li>
+  <li><b>Aspetta</b> se la stampante è occupata o non risponde, e riprende appena può.</li>
+  <li><b>Ricorda dov'eri.</b> Puoi chiudere il programma in qualsiasi momento, anche mentre disegna: entro 12 ore riparte dallo stesso passo.</li>
+  <li><b>Chiede a te</b> quello che lei non può vedere: se la testina è salita, se il foglio è fermo, se la lineetta è venuta bene.</li>
+</ul>
+<h2>Uscire e tornare</h2>
+<p><b class="ui">Esci</b> apre la finestra completa, quella dei capitoli che seguono; <b class="ui">Procedura guidata</b>, in alto, torna dov'eri. Chi esce a metà la volta dopo trova la finestra
+completa, chi arriva in fondo trova di nuovo la procedura. Si può tornare a un passo già fatto premendo il suo nome nell'elenco, o ricominciare con <b class="ui">Da capo</b>.</p>
+<p><kbd>Invio</kbd> vale <b class="ui">Prosegui</b> e <kbd>Alt</kbd> <kbd>←</kbd> vale <b class="ui">Indietro</b>. A tutto schermo i testi diventano più grandi, per leggerli stando accanto alla stampante.</p>
+
+<h1>3 · La prima volta con la stampante vera</h1>
+<div class="note"><p>Finora il programma ha lavorato con una <b>stampante simulata</b>: la prima prova con la tua va fatta un passo alla volta, e <b>la penna si monta
+solo al sesto</b>. La procedura guidata fa fare proprio questi passi, a pezzi più piccoli: scegli <b class="ui">È la prima volta</b>. Qui sono tutti insieme, per leggerli
+prima.</p></div>
+<ol>
+  <li><b>A stampante spenta</b> monta il portapenna e la penna. Muovi a mano la testina da un lato all'altro e il piatto avanti e indietro, fino in fondo: niente deve
+  toccare, né il telaio, né i cavi e il tubo del filamento, né la leva che lo taglia a sinistra, né la zona dove si pulisce l'ugello a destra.
+  Se la testina è troppo bassa per la penna, alzala prima dallo schermo. Poi <b>togli la penna</b> e libera il piatto.</li>
+  <li><b>Sullo schermo della stampante</b> disattiva il rilevamento dei difetti con la telecamera: scambierebbe le linee per una stampa fallita. Niente stampe
+  in corso o in coda, nemmeno di altri programmi.</li>
+  <li><b>Collegala</b> e premi <b class="ui">Controlla la stampante</b>. Legge soltanto: non muove e non cambia niente. Se una riga comincia con ✕ fermati qui;
+  <b class="ui">Copia il rapporto</b> prende tutto quello che serve per capire perché. Se invece non risponde, sul suo schermo accendi l'accesso di rete: Impostazioni,
+  <b>Root account information</b>, e conferma l'avviso dopo 30 secondi.</li>
+</ol>
+<div class="step wide" style="margin-bottom: 0">
+  <ol start="4">
+    <li>Premi <b class="ui">Prepara plotter</b> e aspetta che in alto a destra compaia <b>Plotter</b>. Appena riavviata la stampante ignora i comandi per qualche secondo:
+    se il programma dice che non ha azzerato gli assi, riprova.</li>
+    <li><b>Ancora senza penna</b> premi <b class="ui">Azzera assi</b>, con il mouse su <b class="ui">Arresto di emergenza</b> e una mano vicino all'interruttore.
+    La testina si alza, va in un angolo, si alza ancora e si ferma sopra il centro del foglio. <b>Non deve mai scendere</b>: se scende, ferma tutto.</li>
+    <li><b>Monta la penna</b> e fissa il foglio; se manca spazio, <b class="ui">Alza</b> la testina. Abbassala finché la punta sfiora la carta e premi
+    <b class="ui">Registra contatto</b>: la penna si solleva subito.</li>
+    <li>Premi <b class="ui">Contorno</b> e guarda dove passa la penna, in aria: sul foglio, lontano da nastro e fermi.</li>
+  </ol>
+  <figure><div class="crop" style="height: 61.8mm; background: url(../images/check.png) no-repeat -51.8mm -30.6mm / 181mm auto"></div>
+  <figcaption>«Controlla la stampante»: tutto a posto.</figcaption></figure>
+</div>
+<ol start="8">
+  <li>Prova un disegno piccolo, per esempio <b>Disegno di prova</b> dagli esempi: prima <b class="ui">Prova in aria</b>, poi <b class="ui">Disegna su carta</b> con il mouse su
+  <b class="ui">Interrompi</b>. Tratto chiaro o interrotto: Pressione, Più.</li>
+  <li><b>Alla fine</b> togli la penna. Prima della prossima stampa 3D premi <b class="ui">Ripristina stampa 3D</b>.</li>
+</ol>
+<h2>Finché la stampante è pronta per la penna</h2>
+<ul>
+  <li><b>La stampante rifiuta</b> le stampe 3D, la Home, il livellamento e le calibrazioni chiesti dallo schermo, dal telefono o da altri programmi. Se compare
+  «Stampante pronta per la penna» è la protezione che funziona. È una rete di sicurezza: non metterla alla prova con la penna montata.</li>
+  <li><b>Pausa e Interrompi sono quelli del programma.</b> Quelli dello schermo, come il cambio del filamento, scaldano l'ugello e portano la testina fuori dal piatto.
+  Se succede, il programma spegne l'ugello.</li>
+  <li><b>Se va via la corrente</b>, alla riaccensione la stampante può proporre di riprendere: rifiuta. Il disegno si riprende dal programma.</li>
+</ul>
+
+<h1>4 · Dal file al foglio</h1>
+<div class="step">
+  <div>
+    <h2><span class="number">1</span>Disegno</h2>
+    <p><b class="ui">Apri file…</b>, oppure trascina il file sulla finestra. La freccia accanto elenca gli ultimi file e alcuni <b>esempi</b> pronti da provare.</p>
+    <p>Scegli la <b class="ui">Punta</b> che hai montato: decide quanto possono essere vicine le linee. Poi il <b class="ui">Foglio</b>, il margine e la dimensione.
+    Il disegno si sposta trascinandolo sull'anteprima.</p>
+    <p>Sull'anteprima le linee azzurre sono da disegnare, quelle rosse sono gli spostamenti in aria, il rettangolo verde è il margine. <b class="ui">Simula</b> mostra
+    in che ordine verrà fatto il disegno e quanto ci vorrà.</p>
+  </div>
+  <div class="crop" style="height: 98mm; background: url(../images/window.png) no-repeat 0 -9.4mm / 212mm auto"></div>
+</div>
+<div class="step">
+  <div>
+    <h2><span class="number">2</span>Stampante</h2>
+    <p>Scrivi l'indirizzo che leggi sul suo schermo, nelle impostazioni di rete, e premi <b class="ui">Collega</b>. Se non lo conosci, <b class="ui">Cerca nella rete</b>
+    la trova da solo. <b class="ui">Controlla la stampante</b> dice se va bene per la penna, senza cambiare niente.</p>
+    <p>Poi premi <b class="ui">Prepara plotter</b>. La Home dell'asse Z non scenderà più a toccare il piatto, il sensore del filamento non fermerà i disegni e la stampante
+    rifiuterà le stampe 3D e la Home chiesta dal suo schermo. Sulla stampante resta una copia della configurazione di prima. Klipper si riavvia: bastano una quindicina di secondi.</p>
+    <p>Si fa <b>una volta sola</b>: la stampante resta così finché non premi <b class="ui">Ripristina stampa 3D</b>.</p>
+  </div>
+  <div class="crop" style="height: 69mm; background: url(../images/printer.png) no-repeat 0 -9.4mm / 212mm auto"></div>
+</div>
+<div class="step" style="break-before: page">
+  <div>
+    <h2><span class="number">3</span>Penna</h2>
+    <p><b class="ui">Azzera assi</b>: la penna si alza, non scende mai, e va sopra il foglio.</p>
+    <p>Abbassala con <b class="ui">Abbassa</b> 10, 1 e 0,1 finché la punta sfiora la carta. Di' al programma che punto tocca: <b class="ui">al centro</b> del foglio,
+    <b class="ui">nell'angolo</b> davanti a sinistra (il più facile da centrare), oppure <b class="ui">altrove</b>. Poi premi <b class="ui">Registra contatto</b>.</p>
+    <p>Con il portapenna elastico, dopo che la punta ha toccato scendi ancora di 0,3-0,4 mm: le lamine si piegano e il tratto resta uniforme.</p>
+    <p>Le frecce della tastiera muovono la penna dopo un clic nel riquadro <b class="ui">Sposta</b>. Verso il retro e verso il fronte è il piatto a muoversi.</p>
+  </div>
+  <div class="crop" style="height: 108mm; background: url(../images/pen.png) no-repeat 0 -9.4mm / 212mm auto"></div>
+</div>
+<div class="step">
+  <div>
+    <h2><span class="number">4</span>Disegna</h2>
+    <p>Prima di usare la carta puoi controllare senza toccarla: <b class="ui">Contorno</b> gira attorno al disegno, <b class="ui">Prova in aria</b> lo fa tutto,
+    5 mm sopra il foglio. <b class="ui">Prova la penna</b>, nella scheda Penna, traccia una lineetta nel margine: vedi come scrive.</p>
+    <p>Quando sei pronto premi <b class="ui">Disegna su carta</b>. L'anteprima segue la penna; in basso leggi quanto manca.</p>
+  </div>
+  <div class="crop" style="height: 62mm; background: url(../images/drawing.png) no-repeat 0 -36mm / 212mm auto"></div>
+</div>
+
+<h1>5 · Che cosa si può disegnare</h1>
+<table>
+  <tr><th>Origine</th><th>Che cosa sapere</th></tr>
+  <tr><td>SVG</td><td>Forme, colori, fogli di stile e testi, anche lungo una linea. Le immagini incorporate non si possono disegnare: il programma avvisa se ce ne sono.</td></tr>
+  <tr><td>DXF</td><td>Disegni del CAD visti dall'alto: linee, archi, curve, retini, testi, blocchi e quote. I livelli spenti non si disegnano. Un DWG va prima salvato come DXF.</td></tr>
+  <tr><td>Immagini</td><td>PNG, JPG, BMP, GIF, TIF. <b class="ui">Bordi</b> per loghi e scritte, <b class="ui">Tratteggio</b> e <b class="ui">Onde</b> per le fotografie.</td></tr>
+  <tr><td>Testo</td><td><b class="ui">Scrivi testo</b>. Con <b class="ui">Penna · un solo tratto</b> ogni lettera è fatta con una linea sola; con i caratteri di Windows la penna ne segue il contorno.</td></tr>
+</table>
+<div class="two">
+  <figure><img src="../images/photo.png" alt="Un'immagine con il tratteggio"><figcaption>Un'immagine con lo stile Tratteggio, nel tema chiaro.</figcaption></figure>
+  <figure><img src="../images/text.png" alt="Un testo scritto nella finestra"><figcaption>Un testo con il carattere a un solo tratto.</figcaption></figure>
+</div>
+<h2>Scrivere in serie</h2>
+<p>Per segnaposto, etichette e buste. Scrivi o incolla l'elenco, un nome per riga, e metti la spunta a <b class="ui">In serie: un testo diverso per ogni riga</b>.
+Se ogni testo ha più righe, come un indirizzo, separa i testi con una riga vuota.</p>
+<div class="two">
+<ul>
+  <li>Ogni testo prende il posto di una copia: con <b class="ui">Testi sul foglio</b> scegli quanti metterne, <b class="ui">Riempi il foglio</b> ne mette quanti ce ne stanno.</li>
+  <li>Le lettere sono alte uguali su tutti i fogli, e le righe cadono sempre nello stesso punto.</li>
+  <li>Finito un foglio, il pulsante diventa <b class="ui">Foglio successivo</b>: metti il foglio nuovo allo stesso posto e conferma. L'altezza della carta non va registrata di nuovo. La <b>squadra magnetica</b> della cartella <code>hardware</code> fa da riscontro.</li>
+  <li>Le frecce accanto a «Foglio 1 di 3» mostrano gli altri fogli, anche per rifarne uno solo. Se chiudi il programma, la serie riprende da dov'era.</li>
+</ul>
+  <figure><img src="../images/series.png" alt="Una serie di nomi su più fogli"><figcaption>Otto segnaposto, quattro per foglio: il primo è fatto.</figcaption></figure>
+</div>
+<h2>Punta</h2>
+<table>
+  <tr><th>Punta</th><th>Tratto</th><th>Quando</th></tr>
+  <tr><td>Pennarello</td><td>circa 1 mm</td><td>Poche linee lunghe e ben distanziate</td></tr>
+  <tr><td>Penna a sfera</td><td>circa 0,5 mm</td><td>L'uso di tutti i giorni; vuole un po' più di pressione</td></tr>
+  <tr><td>Punta fine</td><td>circa 0,3 mm</td><td>Particolari piccoli e fotografie</td></tr>
+</table>
+<h2>Interno delle forme</h2>
+<p><b class="ui">Vuoto</b> disegna solo i contorni ed è il più veloce. <b class="ui">Tratteggio</b> riempie con linee inclinate: con una penna sola sono più fitte dove il colore è più scuro.
+<b class="ui">Pieno</b> copre tutto di inchiostro e richiede molto più tempo.</p>
+<p>Quello che sta dietro ad altre forme non si disegna. Con <b class="ui">Vuoto</b> puoi averlo lo stesso: togli la spunta a <b class="ui">Nascondi le linee coperte</b>, che compare quando le forme si sovrappongono.</p>
+<div class="two small">
+  <figure><img src="../images/covered-hidden.png" alt="La barca con le linee coperte nascoste"><figcaption>Con la spunta: solo quello che si vede.</figcaption></figure>
+  <figure><img src="../images/covered-shown.png" alt="La barca con tutte le linee del file"><figcaption>Senza la spunta: tutte le linee del file.</figcaption></figure>
+</div>
+<h2>Dimensione, copie e posizione</h2>
+<ul>
+  <li><b class="ui">Misure reali del file</b> rispetta le misure scritte nel file: utile per etichette, dime e disegni tecnici.</li>
+  <li><b class="ui">Copie</b> ripete il disegno in colonne e file; <b class="ui">Riempi il foglio</b> ne mette quante ce ne stanno.</li>
+  <li><b class="ui">Da sinistra</b> e <b class="ui">Dall'alto</b> dicono la distanza dai bordi; i righelli dell'anteprima partono dall'angolo del foglio.</li>
+</ul>
+<h2>Biglietti ed etichette: il foglio in parti uguali</h2>
+<p>Con più copie compare <b class="ui">In parti uguali, da ritagliare</b>: il foglio si divide, ogni copia sta al centro della sua parte, dentro il margine, e la penna traccia
+i segni per tagliare.</p>
+<p>Per i biglietti <b>già tagliati</b> c'è un vassoio da stampare in 3D, con quattro posti da 85 × 55 mm. In <b class="ui">Foglio</b> scegli <b class="ui">Vassoio, 4 biglietti</b>:
+misure, copie e distanza si scrivono da sole. Il contatto si registra <b class="ui">nell'angolo</b> davanti a sinistra, dove il vassoio ha un foro: al centro, fra un biglietto
+e l'altro, non c'è carta.</p>
+<div class="two small">
+  <figure><div class="crop" style="height: 37.1mm; border-color: #cbd5e1; background: url(../images/parts.png) no-repeat -65.6mm -22.7mm / 145.9mm auto"></div>
+  <figcaption>Quattro segnaposto, con i segni per tagliarli.</figcaption></figure>
+  <figure><img src="../../hardware/vassoio.png" alt="Il vassoio per quattro biglietti"><figcaption>Il vassoio, fermo sul piatto con sei magneti.</figcaption></figure>
+</div>
+
+<h1>6 · Più colori</h1>
+<p>Quando un SVG o un DXF ha più colori, l'elenco <b class="ui">Colore</b> li mostra dal più chiaro al più scuro. <b class="ui">Tutti insieme, con una penna sola</b> li disegna con quella montata.
+Per usare una penna per ciascuno:</p>
+<ol>
+  <li>Scegli il primo colore, monta la sua penna, registra il contatto e disegna. Gli altri restano grigi sull'anteprima.</li>
+  <li>Premi <b class="ui">Cambia penna</b>: la penna si alza e si sposta da parte, e il programma dice quale montare. <b>Il foglio deve restare dov'è.</b></li>
+  <li>Abbassa la punta nuova finché sfiora il foglio e registra il contatto. È già sopra l'inizio del primo tratto, che coprirà il segno, ed è già scelto <b class="ui">altrove</b>: cambia solo l'altezza.</li>
+  <li>Disegna, e vai avanti fino all'ultimo colore. <b class="ui">Foglio nuovo</b> riparte dal primo.</li>
+</ol>
+<figure><img src="../images/colors.png" alt="Il primo colore è sul foglio" style="width: 150mm"><figcaption>Il blu è sul foglio, il programma chiede la penna rossa.</figcaption></figure>
+<div class="note"><p>L'esempio <b>registro_colori.svg</b> mostra di quanto si sposta la punta da una penna all'altra: i trattini che combaciano danno i decimi di millimetro.
+Se lo spostamento si vede, con la penna nuova tocca di nuovo il centro o l'angolo del foglio al posto di «altrove».</p></div>
+
+<h1>7 · Mentre disegna</h1>
+<div class="crop" style="height: 17mm; margin-bottom: 4mm; background: url(../images/drawing.png) no-repeat 0 -95.2mm / 176mm auto"></div>
+<table>
+  <tr><th>Comando</th><th>Che cosa fa</th></tr>
+  <tr><td>Pressione · Meno, Più</td><td>Alza o abbassa la penna di 0,05 mm. Tratto chiaro o interrotto: Più. Tratto troppo marcato: Meno.</td></tr>
+  <tr><td>Velocità · Meno, Più</td><td>Cambia del 10% alla volta, dal 30% al 200%. Più lenta: tratto più pieno. Si vede dopo qualche secondo.</td></tr>
+  <tr><td>Pausa</td><td>Solleva la penna di 10 mm e aspetta. L'ugello resta freddo. Per ripartire premi Riprendi.</td></tr>
+  <tr><td>Interrompi</td><td>Ferma il disegno e solleva la penna. Se lasci il foglio dov'è, si può riprendere dallo stesso punto.</td></tr>
+</table>
+<p>Puoi chiudere il programma, o spegnere il computer: la stampante continua da sola. Quando lo riapri ritrova il disegno e lo segue da dove è.</p>
+<p>Usa la pausa del programma e non quella dello schermo della stampante, che scalda l'ugello. Se succede, anche per colpa della telecamera, il programma lo spegne e te lo dice.</p>
+
+<h1 style="break-before: auto; margin-top: 8mm">8 · Motori spenti, altezza ricordata</h1>
+<p>Alla fine di ogni lavoro la SparkX i7 spegne i motori. Il programma lo sa: <b>l'altezza registrata resta valida</b>. Il lavoro successivo solleva la penna, azzera da solo
+X e Y e riparte. Per muovere la penna con le frecce premi <b class="ui">Riaccendi motori</b>.</p>
+<p>Il contatto va registrato di nuovo quando:</p>
+<ul>
+  <li>cambi la penna o il foglio, o sposti la penna in altezza;</li>
+  <li>premi <b class="ui">Azzera assi</b>, riavvii Klipper o spegni la stampante.</li>
+</ul>
+
+<h1>9 · Se qualcosa va storto</h1>
+<table>
+  <tr><th>Che cosa succede</th><th>Che cosa fare</th></tr>
+  <tr><td>Tratto chiaro o interrotto</td><td>Premi Più accanto a Pressione, oppure rallenta. Se il difetto è solo da una parte, il foglio o il piatto non sono piani: con il portapenna elastico abbassa ancora di qualche decimo.</td></tr>
+  <tr><td>Linee che non si chiudono</td><td>La penna o il foglio si muovono. Stringi il pomello e fissa meglio il foglio.</td></tr>
+  <tr><td>Linee che tremano</td><td>Abbassa l'<b class="ui">Accelerazione</b> nelle impostazioni avanzate, per esempio da 2000 a 1000, poi la velocità.</td></tr>
+  <tr><td>Macchie nei punti di partenza</td><td>Meno pressione o più velocità. Con le fotografie aumenta «Tratti più corti da togliere».</td></tr>
+  <tr><td>La penna non arriva dappertutto</td><td>La penna è davanti all'ugello: il fondo del piatto resta fuori portata. Il programma dice di quanto spostare il disegno o il foglio.</td></tr>
+  <tr><td>La rete si interrompe</td><td>La stampante continua da sola. Il collegamento torna senza fare niente.</td></tr>
+  <tr><td>Il disegno si ferma da solo</td><td>Lascia il foglio dov'è: appena la stampante può disegnare il pulsante in basso diventa <b class="ui">Riprendi disegno</b>.</td></tr>
+  <tr><td>È andata via la corrente</td><td>La stampante non ricorda dov'era. Il programma riparte dall'ultimo punto visto; se il foglio è più avanti, porta il cursore della simulazione dove finisce l'inchiostro e premi <b class="ui">Disegna da qui</b>.</td></tr>
+  <tr><td>Hai premuto Arresto di emergenza</td><td><b class="ui">Riavvia Klipper</b>, poi Azzera assi, poi registra il contatto scegliendo «altrove». Il disegno si può riprendere.</td></tr>
+  <tr><td>«Non ha azzerato gli assi»</td><td>Appena accesa, o dopo un riavvio di Klipper, la stampante ignora il comando per qualche secondo: aspetta e riprova. Niente si è mosso.</td></tr>
+  <tr><td>Va in pausa da sola</td><td>Può essere stata la telecamera: disattiva il rilevamento dei difetti dal suo schermo e premi Riprendi. L'ugello è già stato spento.</td></tr>
+  <tr><td>«Stampante pronta per la penna» sul suo schermo</td><td>Ha rifiutato una stampa 3D, una Home o una calibrazione. Per stampare togli la penna e premi <b class="ui">Ripristina stampa 3D</b>.</td></tr>
+  <tr><td>Stampante non raggiungibile</td><td>Controlla che sia accesa e che l'accesso di rete sia attivo (capitolo 3). Se il suo indirizzo è cambiato, <b class="ui">Cerca nella rete</b> la ritrova.</td></tr>
+  <tr><td>«Personalizzata»</td><td>La sua Home Z non è quella di fabbrica. <b class="ui">Prepara plotter</b> la sostituisce dopo averne salvato una copia.</td></tr>
+  <tr><td>La procedura guidata torna indietro</td><td>La stampante ha perso qualcosa: in cima alla pagina c'è scritto che cosa. Si rifà solo quel passo.</td></tr>
+  <tr><td>Un comportamento che non capisci</td><td><b class="ui">Controlla la stampante</b>, poi <b class="ui">Copia il rapporto</b>: contiene versioni e parti della configurazione che riguardano la penna.</td></tr>
+  <tr><td>Errore imprevisto</td><td>I particolari sono in <code>errors.log</code>, accanto alle impostazioni: allegalo quando segnali il problema.</td></tr>
+</table>
+
+<h1>10 · Impostazioni avanzate</h1>
+<table>
+  <tr><th>Voce</th><th>Significato</th></tr>
+  <tr><td>Piatto</td><td>Larghezza e profondità, 260 × 260 mm.</td></tr>
+  <tr><td>Velocità</td><td>Mentre disegna e negli spostamenti: 1500 e 3000 mm/min. Più lenta, tratto più pieno.</td></tr>
+  <tr><td>Accelerazione</td><td>Quanto in fretta la penna parte, si ferma e cambia direzione: 2000 mm/s². La stampante stampa con 10000, e la penna tremerebbe. Finito il disegno torna quella di prima.</td></tr>
+  <tr><td>Penna sollevata di</td><td>3 mm fra un tratto e l'altro. Aumentala se il foglio non è piano.</td></tr>
+  <tr><td>Punta rispetto all'ugello</td><td>La calcola il programma quando registri il contatto al centro o nell'angolo.</td></tr>
+  <tr><td>Alzate corte fra tratti vicini</td><td>Fra due tratti a meno di 5 mm la penna si alza di 1 mm soltanto. La riga sotto dice quanto tempo farebbe risparmiare. Serve un foglio ben piano.</td></tr>
+</table>
+
+<h1 style="break-before: auto; margin-top: 8mm">11 · Salvare su file</h1>
+<p><b class="ui">Salva su file…</b> (<kbd>Ctrl</kbd> <kbd>S</kbd>) scrive le linee come <b>SVG</b> o <b>PNG</b> a misure reali, oppure il <b>G-Code</b> da avviare senza il programma.</p>
+<div class="note warn">
+  <p><b>Il G-Code va avviato da Fluidd</b>, la pagina della stampante che si apre nel browser all'indirizzo <code>http://indirizzo:4408</code> (nel programma: menu «···», <b class="ui">Apri Fluidd nel browser</b>).
+  Non dal suo schermo: secondo chi l'ha provato, prima di ogni file prepara una stampa 3D, tocca il piatto e scalda l'ugello.</p>
+  <p>A ogni avvio gli assi devono essere azzerati, in modalità plotter (con <b class="ui">Azzera assi</b>, o con <code>G28 PEN1</code> nella console di Fluidd), e
+  <b>la punta deve toccare il foglio</b>: il file registra quell'altezza da solo.</p>
+</div>
+
+<h1>12 · Tornare a stampare in 3D</h1>
+<ol>
+  <li>Togli la penna. Il portapenna può restare: è più in alto dell'ugello.</li>
+  <li>Nella scheda <b class="ui">Stampante</b> premi <b class="ui">Ripristina stampa 3D</b> e conferma.</li>
+  <li>Aspetta che Klipper si riavvii: in alto a destra compare <b>Stampa 3D</b>.</li>
+</ol>
+<p>Se te ne dimentichi, la stampante rifiuta la stampa prima di muoversi e il programma spiega che cosa fare.</p>
+
+<h1 style="break-before: auto; margin-top: 8mm">13 · Tastiera, mouse e file del programma</h1>
+<table class="keys">
+  <tr><th>Tasto</th><th>Azione</th></tr>
+  <tr><td><kbd>Ctrl</kbd> <kbd>O</kbd></td><td>Apre un file</td></tr>
+  <tr><td><kbd>Ctrl</kbd> <kbd>S</kbd></td><td>Salva il G-Code, oppure il disegno come SVG o PNG</td></tr>
+  <tr><td><kbd>Ctrl</kbd> <kbd>G</kbd></td><td>Apre e chiude la procedura guidata</td></tr>
+  <tr><td><kbd>F1</kbd></td><td>Guida rapida</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>Chiude messaggi e domande, ferma la simulazione</td></tr>
+  <tr><td><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> <kbd>Pag ↑</kbd> <kbd>Pag ↓</kbd></td><td>Muovono la penna, dopo un clic nel riquadro «Sposta»</td></tr>
+  <tr><td>Rotella sull'anteprima</td><td>Ingrandisce; trascinando si sposta la vista. Doppio clic: di nuovo tutto il piatto</td></tr>
+</table>
+<p>Il tema scuro o chiaro si sceglie nel menu «···» in alto. Le impostazioni sono in <code>%APPDATA%\SparkXPenPlotter</code>: per tornare a quelle iniziali chiudi il programma e cancella
+<code>settings.json</code>. Quello che c'è sul foglio è in <code>sheet.json</code> e <code>progress.json</code>, finché il disegno non è finito; il punto della procedura guidata è in
+<code>wizard.json</code>, l'ultimo controllo della stampante in <code>controllo_stampante.txt</code>.</p>
+
+</body>
+</html>

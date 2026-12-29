@@ -1,0 +1,487 @@
+<UserControl x:Class="SparkXPenPlotter.Controls.WizardPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:SparkXPenPlotter.Controls"
+             Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}"
+             KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Contained"
+             PreviewKeyDown="Panel_PreviewKeyDown" SizeChanged="Panel_SizeChanged">
+    <UserControl.Resources>
+        <Style x:Key="Explanation" TargetType="TextBlock" BasedOn="{StaticResource Label}">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="LineHeight" Value="22"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+        </Style>
+
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <!-- One of the answers. The circle is only for those that can be changed until «Prosegui» is pressed -->
+        <Style x:Key="Answer" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusFrame}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Body" Style="{StaticResource Card}" BorderThickness="1.5" CornerRadius="8" Padding="14,10">
+                            <DockPanel>
+                                <Grid x:Name="Circle" Width="20" Height="20" Margin="0,0,13,0" VerticalAlignment="Center">
+                                    <Ellipse x:Name="Ring" Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="1.6"/>
+                                    <Ellipse x:Name="Dot" Width="10" Height="10" Fill="{DynamicResource AccentBrush}" Visibility="Collapsed"/>
+                                </Grid>
+                                <TextBlock x:Name="Symbol" Style="{StaticResource Icon}" Text="{Binding Icon}" FontSize="19" Margin="0,0,14,0"
+                                           Foreground="{DynamicResource AccentBrush}"/>
+                                <TextBlock x:Name="Chevron" DockPanel.Dock="Right" Style="{StaticResource Icon}" Text="&#xE76C;" FontSize="12"
+                                           Margin="10,0,0,0" Foreground="{DynamicResource MutedTextBrush}" Visibility="Collapsed"/>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontSize="14.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="Note" Text="{Binding Text}" Style="{StaticResource Hint}" FontSize="12.5" Margin="0,1,0,0"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Body" Property="BorderBrush" Value="{DynamicResource MutedTextBrush}"/>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsChosen}" Value="True">
+                                <Setter TargetName="Body" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Body" Property="Background" Value="{DynamicResource SideBrush}"/>
+                                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsChosen}" Value="{x:Null}">
+                                <Setter TargetName="Circle" Property="Visibility" Value="Collapsed"/>
+                                <Setter TargetName="Chevron" Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Icon}" Value="">
+                                <Setter TargetName="Symbol" Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Text}" Value="">
+                                <Setter TargetName="Note" Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Body" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- A step in the list of all of them: pressing one already made goes back to it -->
+        <Style x:Key="StepRow" TargetType="Button">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <DockPanel Background="Transparent">
+                            <Grid Width="24" Height="20" Margin="0,0,11,0">
+                                <Rectangle Width="2" Fill="{DynamicResource LineBrush}" HorizontalAlignment="Center"/>
+                                <Ellipse x:Name="Bead" Width="8" Height="8" Fill="{DynamicResource EdgeBrush}"/>
+                            </Grid>
+                            <TextBlock x:Name="Label" Text="{Binding Name}" FontSize="12.5" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource MutedTextBrush}"/>
+                        </DockPanel>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Mark}" Value="Done">
+                                <Setter TargetName="Bead" Property="Fill" Value="{DynamicResource GoodBrush}"/>
+                                <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource SoftTextBrush}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Mark}" Value="Current">
+                                <Setter TargetName="Bead" Property="Width" Value="12"/>
+                                <Setter TargetName="Bead" Property="Height" Value="12"/>
+                                <Setter TargetName="Bead" Property="Fill" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                <Setter TargetName="Label" Property="FontWeight" Value="SemiBold"/>
+                            </DataTrigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                    <Condition Property="IsEnabled" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter Property="Cursor" Value="Hand"/>
+                                <Setter TargetName="Label" Property="TextDecorations" Value="Underline"/>
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="BigMove" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Padding" Value="8,17"/>
+        </Style>
+
+        <Style x:Key="Arrow" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+
+        <Style x:Key="BarButton" TargetType="Button" BasedOn="{StaticResource QuietButton}">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid x:Name="PanelContent">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="236"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- WHERE WE ARE -->
+        <Border Background="{DynamicResource SideBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Bottom" Margin="20,12,16,16">
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,0,0,12"/>
+                    <TextBlock Text="Che cosa sa il programma" Style="{StaticResource Hint}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                    <ItemsControl x:Name="Facts" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,0,0,4">
+                                    <Ellipse x:Name="Light" Width="8" Height="8" Margin="0,1,9,0" Opacity="0.55"
+                                             Fill="{DynamicResource MutedTextBrush}"/>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Hint}" Width="62"/>
+                                    <TextBlock Text="{Binding Value}" Style="{StaticResource Label}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsKnown}" Value="True">
+                                        <Setter TargetName="Light" Property="Fill" Value="{DynamicResource GoodBrush}"/>
+                                        <Setter TargetName="Light" Property="Opacity" Value="1"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <ScrollViewer x:Name="PathViewer" VerticalScrollBarVisibility="Auto" Focusable="False" Padding="20,18,6,0">
+                    <ItemsControl x:Name="Chapters" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,9">
+                                    <DockPanel>
+                                        <Grid Width="24" Height="24" Margin="0,0,11,0">
+                                            <Ellipse x:Name="Disc" Fill="{DynamicResource ButtonBrush}"/>
+                                            <TextBlock x:Name="Number" Text="{Binding Number}" FontSize="12" FontWeight="Bold"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource SoftTextBrush}"/>
+                                            <TextBlock x:Name="Mark" Style="{StaticResource Icon}" Text="&#xE73E;" FontSize="12"
+                                                       HorizontalAlignment="Center" Foreground="{DynamicResource OnColorBrush}"
+                                                       Visibility="Collapsed"/>
+                                        </Grid>
+                                        <TextBlock x:Name="Name" Text="{Binding Name}" FontSize="14" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource MutedTextBrush}"/>
+                                    </DockPanel>
+                                    <ItemsControl x:Name="Steps" ItemsSource="{Binding Steps}" Focusable="False" Margin="0,5,0,3"
+                                                  Visibility="Collapsed">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource StepRow}" Tag="{Binding Step}" IsEnabled="{Binding CanReturn}"
+                                                        Click="BtnStep_Click" AutomationProperties.Name="{Binding Name}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Mark}" Value="Done">
+                                        <Setter TargetName="Disc" Property="Fill" Value="{DynamicResource PrintingModeBrush}"/>
+                                        <Setter TargetName="Number" Property="Visibility" Value="Collapsed"/>
+                                        <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+                                        <Setter TargetName="Name" Property="Foreground" Value="{DynamicResource SoftTextBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Mark}" Value="Current">
+                                        <Setter TargetName="Disc" Property="Fill" Value="{DynamicResource PrimaryBrush}"/>
+                                        <Setter TargetName="Number" Property="Foreground" Value="{DynamicResource OnColorBrush}"/>
+                                        <Setter TargetName="Name" Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                        <Setter TargetName="Name" Property="FontWeight" Value="SemiBold"/>
+                                        <Setter TargetName="Steps" Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- WHAT TO DO NOW -->
+        <Grid Grid.Column="1" Margin="30,22,26,18">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="22"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <ScrollViewer x:Name="Words" VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel x:Name="PageContent" Margin="0,0,10,0">
+                    <TextBlock x:Name="TxtWizardPlace" Style="{StaticResource Hint}" FontSize="12.5" FontWeight="SemiBold"
+                               Foreground="{DynamicResource AccentBrush}"/>
+                    <TextBlock x:Name="TxtWizardTitle" FontSize="25" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,5,0,10"
+                               AutomationProperties.LiveSetting="Polite"/>
+
+                    <!-- What has just happened, and why the procedure has gone back -->
+                    <Border x:Name="WizardMessage" CornerRadius="6" Padding="12,8" Margin="0,0,0,12" Visibility="Collapsed">
+                        <DockPanel>
+                            <Button x:Name="BtnWizardMessageAction" DockPanel.Dock="Right" Margin="10,0,0,0" VerticalAlignment="Center"
+                                    Click="BtnMessageAction_Click"/>
+                            <TextBlock x:Name="WizardMessageIcon" Style="{StaticResource Icon}" FontSize="15" Margin="0,0,10,0"
+                                       Foreground="{DynamicResource OnColorBrush}"/>
+                            <TextBlock x:Name="TxtWizardMessage" TextWrapping="Wrap" FontSize="13.5" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource OnColorBrush}" AutomationProperties.LiveSetting="Assertive"/>
+                        </DockPanel>
+                    </Border>
+                    <TextBlock x:Name="TxtWizardNews" Style="{StaticResource Explanation}" FontSize="13.5" LineHeight="19" Margin="0,0,0,12"
+                               Foreground="{DynamicResource AttentionBrush}"/>
+
+                    <TextBlock x:Name="TxtWizardText" Style="{StaticResource Explanation}"/>
+                    <ItemsControl x:Name="Points" Focusable="False" Margin="0,12,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,0,0,7">
+                                    <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Top" Margin="2,7,12,0"/>
+                                    <TextBlock Text="{Binding}" Style="{StaticResource Explanation}" FontSize="14" LineHeight="20"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Each answer has its own space on the right, for when they are in two columns -->
+                    <ItemsControl x:Name="Choices" Focusable="False" Margin="0,16,-8,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource Answer}" Click="BtnChoice_Click" AutomationProperties.Name="{Binding Name}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBox x:Name="TxtWizardWords" Height="128" Margin="0,14,0,0" AcceptsReturn="True" MaxLength="5000" FontSize="15"
+                             VerticalContentAlignment="Stretch" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                             TextChanged="TxtWizardWords_TextChanged" AutomationProperties.Name="Testo da disegnare"/>
+
+                    <ComboBox x:Name="CmbWizardFont" Margin="0,4,0,0" FontSize="14" SelectionChanged="CmbWizardFont_SelectionChanged"
+                              AutomationProperties.Name="Carattere di Windows"/>
+
+                    <StackPanel x:Name="PaperTool" Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBox x:Name="TxtWizardPaperW" Width="78" FontSize="15" TextChanged="Paper_TextChanged"
+                                 AutomationProperties.Name="Larghezza del foglio"/>
+                        <TextBlock Text="×" Style="{StaticResource Label}" FontSize="15" Margin="10,0"/>
+                        <TextBox x:Name="TxtWizardPaperH" Width="78" FontSize="15" TextChanged="Paper_TextChanged"
+                                 AutomationProperties.Name="Altezza del foglio"/>
+                        <TextBlock Text="mm, da sinistra a destra&#10;e dal fronte al retro" Style="{StaticResource Hint}" VerticalAlignment="Center"
+                                   Margin="12,0,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="SizeTool" Margin="0,14,0,0">
+                        <DockPanel>
+                            <TextBlock x:Name="TxtWizardSize" DockPanel.Dock="Right" FontSize="17" FontWeight="SemiBold" MinWidth="54"
+                                       TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}"/>
+                            <Slider x:Name="SliderWizardSize" Minimum="10" Maximum="100" TickFrequency="5" SmallChange="5" LargeChange="20"
+                                    VerticalAlignment="Center" ValueChanged="SliderWizardSize_ValueChanged"
+                                    AutomationProperties.Name="Dimensione del disegno"/>
+                        </DockPanel>
+                        <WrapPanel Margin="0,14,0,0">
+                            <Button x:Name="BtnWizardRotate" Tag="&#xE7AD;" Content="Ruota di 90°" Margin="0,0,18,0" Click="BtnRotate_Click"/>
+                            <CheckBox x:Name="ChkWizardRealSize" VerticalAlignment="Center" Margin="0,6" Click="ChkWizardRealSize_Click"/>
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <DockPanel x:Name="PlaceTool" Margin="0,14,0,0">
+                        <Button x:Name="BtnWizardCenter" Tag="&#xE81D;" Content="Rimetti al centro" Margin="0,0,14,0" Click="BtnCenter_Click"/>
+                        <TextBlock x:Name="TxtWizardPosition" Style="{StaticResource Label}" TextWrapping="Wrap"/>
+                    </DockPanel>
+
+                    <StackPanel x:Name="AddressTool" Margin="0,16,0,0">
+                        <TextBlock Text="Indirizzo" Style="{StaticResource Hint}" Margin="0,0,0,4"/>
+                        <DockPanel>
+                            <Button x:Name="BtnWizardConnect" DockPanel.Dock="Right" Content="Collega" Margin="8,0,0,0" Click="BtnConnect_Click"/>
+                            <TextBox x:Name="TxtWizardAddress" FontSize="14.5" KeyDown="TxtWizardAddress_KeyDown"
+                                     AutomationProperties.Name="Indirizzo della stampante"/>
+                        </DockPanel>
+                        <TextBlock x:Name="TxtWizardAddressProblem" Style="{StaticResource Hint}" Margin="0,5,0,0"
+                                   Foreground="{DynamicResource AttentionBrush}"/>
+                        <Button x:Name="BtnWizardSearch" Style="{StaticResource QuietButton}" Tag="&#xE721;" HorizontalAlignment="Left"
+                                Margin="0,8,0,0" Click="BtnSearch_Click"/>
+                        <ItemsControl x:Name="FoundPrinters" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Content="{Binding}" Margin="0,6,0,0" Click="BtnFound_Click" AutomationProperties.Name="{Binding}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <StackPanel x:Name="ReportTool" Margin="0,12,0,0">
+                        <Button x:Name="BtnWizardCopyReport" Tag="&#xE8C8;" Content="Copia il rapporto" HorizontalAlignment="Left"
+                                Margin="0,0,0,14" Click="BtnCopyReport_Click"/>
+                        <ItemsControl x:Name="Findings" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,0,0,6">
+                                        <TextBlock x:Name="Mark" Text="{Binding Mark}" Width="22" FontSize="14" FontWeight="Bold"
+                                                   Foreground="{DynamicResource BadBrush}"/>
+                                        <TextBlock Text="{Binding Text}" Style="{StaticResource Label}" TextWrapping="Wrap" FontSize="13"
+                                                   LineHeight="18"/>
+                                    </DockPanel>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Kind}" Value="Good">
+                                            <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource GoodBrush}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Kind}" Value="Attention">
+                                            <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource AttentionBrush}"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- The arrows, seen from above: the front of the printer is at the bottom -->
+                    <StackPanel x:Name="FlatTool" Orientation="Horizontal" Margin="0,16,0,0">
+                        <Grid Width="186" Height="156">
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="BtnWizardBackwards" Grid.Column="1" Style="{StaticResource Arrow}" Tag="&#xE74A;"
+                                    CommandParameter="0,1" Click="BtnFlat_Click" ToolTip="Verso il retro (freccia su)"
+                                    AutomationProperties.Name="Verso il retro"/>
+                            <Button x:Name="BtnWizardLeft" Grid.Row="1" Style="{StaticResource Arrow}" Tag="&#xE72B;"
+                                    CommandParameter="-1,0" Click="BtnFlat_Click" ToolTip="Verso sinistra (freccia sinistra)"
+                                    AutomationProperties.Name="Verso sinistra"/>
+                            <Button x:Name="BtnWizardRight" Grid.Row="1" Grid.Column="2" Style="{StaticResource Arrow}" Tag="&#xE72A;"
+                                    CommandParameter="1,0" Click="BtnFlat_Click" ToolTip="Verso destra (freccia destra)"
+                                    AutomationProperties.Name="Verso destra"/>
+                            <Button x:Name="BtnWizardForwards" Grid.Row="2" Grid.Column="1" Style="{StaticResource Arrow}" Tag="&#xE74B;"
+                                    CommandParameter="0,-1" Click="BtnFlat_Click" ToolTip="Verso il fronte (freccia giù)"
+                                    AutomationProperties.Name="Verso il fronte"/>
+                        </Grid>
+                        <StackPanel Margin="22,0,0,0" VerticalAlignment="Center" Width="116">
+                            <TextBlock Text="Ogni pressione" Style="{StaticResource Hint}" Margin="0,0,0,5"/>
+                            <RadioButton x:Name="RdoWizardStep10" GroupName="WizardStep" Style="{StaticResource Segment}" Content="10 mm"/>
+                            <RadioButton x:Name="RdoWizardStep1" GroupName="WizardStep" Style="{StaticResource Segment}" Content="1 mm"
+                                         IsChecked="True"/>
+                            <RadioButton x:Name="RdoWizardStep01" GroupName="WizardStep" Style="{StaticResource Segment}" Content="0,1 mm"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel x:Name="HeightTool" Margin="0,16,0,0">
+                        <UniformGrid Rows="1">
+                            <Button x:Name="BtnWizardLower" Style="{StaticResource BigMove}" Tag="&#xE74B;" Margin="0,0,5,0" Click="BtnLower_Click"/>
+                            <Button x:Name="BtnWizardRaise" Style="{StaticResource BigMove}" Tag="&#xE74A;" Margin="5,0,0,0" Click="BtnRaise_Click"/>
+                        </UniformGrid>
+                        <TextBlock x:Name="TxtWizardHeight" Style="{StaticResource Hint}" FontSize="12.5" Margin="0,8,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="JobTool" Margin="0,18,0,0">
+                        <DockPanel>
+                            <TextBlock x:Name="TxtWizardPercent" DockPanel.Dock="Right" FontSize="25" FontWeight="SemiBold" VerticalAlignment="Bottom"
+                                       Foreground="{DynamicResource AccentBrush}"/>
+                            <StackPanel>
+                                <TextBlock x:Name="TxtWizardJob" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="TxtWizardJobDetails" Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,2,12,0"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <ProgressBar x:Name="WizardJobProgress" Height="12" Margin="0,10,0,0"/>
+                        <Grid Margin="0,16,0,0" HorizontalAlignment="Left">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock x:Name="TxtWizardPressure" Text="Pressione" Style="{StaticResource Label}" MinWidth="106"/>
+                            <Button x:Name="BtnWizardLighter" Grid.Column="1" Tag="&#xE70E;" Content="Meno" Margin="0,0,8,8"
+                                    Click="BtnLighter_Click" AutomationProperties.Name="Meno pressione"/>
+                            <Button x:Name="BtnWizardHeavier" Grid.Column="2" Tag="&#xE70D;" Content="Più" Margin="0,0,0,8"
+                                    Click="BtnHeavier_Click" AutomationProperties.Name="Più pressione"/>
+                            <TextBlock x:Name="TxtWizardSpeed" Grid.Row="1" Style="{StaticResource Label}" MinWidth="106"/>
+                            <Button x:Name="BtnWizardSlower" Grid.Row="1" Grid.Column="1" Tag="&#xE738;" Content="Meno" Margin="0,0,8,0"
+                                    Click="BtnSlower_Click" AutomationProperties.Name="Più lento"/>
+                            <Button x:Name="BtnWizardFaster" Grid.Row="1" Grid.Column="2" Tag="&#xE710;" Content="Più"
+                                    Click="BtnFaster_Click" AutomationProperties.Name="Più veloce"/>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                            <Button x:Name="BtnWizardPause" Padding="16,9" Margin="0,0,10,0" Click="BtnPause_Click"/>
+                            <Button x:Name="BtnWizardStop" Style="{StaticResource DangerButton}" Tag="&#xE71A;" Content="Interrompi"
+                                    Padding="16,9" Click="BtnStop_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <ItemsControl x:Name="Checks" Focusable="False" Margin="0,18,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Card}" CornerRadius="8" Padding="14,10" Margin="0,0,0,8">
+                                    <CheckBox IsChecked="{Binding IsTicked, Mode=TwoWay}" Click="Check_Click"
+                                              AutomationProperties.Name="{Binding Text}">
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="14"/>
+                                    </CheckBox>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <DockPanel x:Name="HintRow" Margin="0,16,0,0">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE946;" FontSize="14" VerticalAlignment="Top" Margin="0,2,10,0"
+                                   Foreground="{DynamicResource MutedTextBrush}"/>
+                        <TextBlock x:Name="TxtWizardHint" Style="{StaticResource Hint}" FontSize="13" LineHeight="18.5"/>
+                    </DockPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- WHAT IT LOOKS LIKE -->
+            <Border Grid.Column="2" Style="{StaticResource Card}" CornerRadius="12">
+                <Grid>
+                    <controls:WizardScene x:Name="Scene" Margin="18"/>
+                    <controls:PlotPreview x:Name="WizardPreview" Margin="1"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- GOING ON -->
+        <Border Grid.Row="1" Grid.ColumnSpan="2" Background="{DynamicResource PanelBrush}">
+            <DockPanel>
+                <ProgressBar x:Name="WizardProgress" DockPanel.Dock="Top" Height="4" Maximum="1"/>
+                <DockPanel Margin="20,13" MinHeight="50">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                        <Button x:Name="BtnWizardExit" Style="{StaticResource BarButton}" Tag="&#xE711;" Content="Esci" Click="BtnExit_Click"
+                                ToolTip="Torna alla finestra completa. Con «Procedura guidata», in alto, riprendi da qui."/>
+                        <Button x:Name="BtnWizardRestart" Style="{StaticResource BarButton}" Tag="&#xE72C;" Content="Da capo"
+                                Click="BtnRestart_Click"
+                                ToolTip="Ricomincia la procedura dalla prima pagina. Quello che sa la stampante resta com'è."/>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button x:Name="BtnWizardBack" Style="{StaticResource QuietButton}" Tag="&#xE72B;" Content="Indietro" Padding="16,11"
+                                Margin="0,0,8,0" Click="BtnBack_Click" ToolTip="La pagina di prima (Alt + freccia sinistra)."/>
+                        <Button x:Name="BtnWizardSecond" Padding="18,11" Margin="0,0,10,0" FontSize="14" Click="BtnSecond_Click"/>
+                        <Button x:Name="BtnWizardNext" Style="{StaticResource PrimaryButton}" FontSize="16" Padding="28,12" MinWidth="164"
+                                IsDefault="True" Click="BtnNext_Click"/>
+                    </StackPanel>
+                    <StackPanel Margin="18,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="TxtWizardProblem" Style="{StaticResource Hint}" FontSize="13" TextAlignment="Right"/>
+                        <ProgressBar x:Name="WizardWait" Height="5" Width="260" Margin="0,7,0,0" IsIndeterminate="True"
+                                     HorizontalAlignment="Right"/>
+                    </StackPanel>
+                </DockPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

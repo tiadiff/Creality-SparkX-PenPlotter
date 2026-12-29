@@ -1,0 +1,706 @@
+<Window x:Class="SparkXPenPlotter.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:SparkXPenPlotter.Controls"
+        Title="SparkX Pen Plotter Studio" Icon="/Assets/app.ico" Width="1240" Height="820" MinWidth="1000" MinHeight="640"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True"
+        Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="13"
+        AllowDrop="True" PreviewDragOver="Window_PreviewDragOver" PreviewDrop="Window_PreviewDrop"
+        PreviewKeyDown="Window_PreviewKeyDown" Loaded="Window_Loaded" Closing="Window_Closing">
+
+    <Window.TaskbarItemInfo>
+        <TaskbarItemInfo x:Name="TaskbarProgress"/>
+    </Window.TaskbarItemInfo>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- HEADER: never covered by a question, so that the emergency stop can always be pressed -->
+        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="20,10">
+            <DockPanel>
+                <Button x:Name="BtnEmergencyStop" DockPanel.Dock="Right" Style="{StaticResource DangerButton}" Tag="&#xE7BA;"
+                        Content="Arresto di emergenza" Click="BtnEmergencyStop_Click"
+                        ToolTip="Ferma subito la stampante e spegne motori e riscaldatori. Dopo bisogna riavviare Klipper e azzerare gli assi: per fermare un disegno basta «Interrompi»."/>
+                <Button x:Name="BtnMenu" DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Tag="&#xE712;" Padding="10,7" Margin="0,0,10,0"
+                        Click="BtnMenu_Click" ToolTip="Guida e aspetto del programma." AutomationProperties.Name="Guida e aspetto"/>
+                <Button x:Name="BtnWizard" DockPanel.Dock="Right" Tag="&#xE7C5;" Content="Procedura guidata" Margin="0,0,8,0" Click="BtnWizard_Click"
+                        ToolTip="Un passo alla volta, dalla scelta del disegno al foglio finito (Ctrl+G)."/>
+                <Border x:Name="ModeBadge" DockPanel.Dock="Right" CornerRadius="4" Padding="9,4" Margin="0,0,10,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="TxtMode" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource OnColorBrush}"/>
+                </Border>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,14,0">
+                    <Ellipse x:Name="StatusDot" Width="10" Height="10" Margin="0,1,8,0"/>
+                    <TextBlock x:Name="TxtStatus" Style="{StaticResource Label}" FontWeight="SemiBold"/>
+                </StackPanel>
+                <TextBlock Style="{StaticResource Icon}" Text="&#xE70F;" FontSize="18" Foreground="{DynamicResource AccentBrush}" Margin="0,2,10,0"/>
+                <TextBlock Text="SparkX Pen Plotter Studio" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
+                           VerticalAlignment="Center"/>
+                <!-- When there is no room for all of it, it goes to a second row, which is not seen -->
+                <WrapPanel Height="17" VerticalAlignment="Center" Margin="9,3,16,0" ClipToBounds="True">
+                    <Border Width="1" Height="17"/>
+                    <TextBlock Text="· Creality SparkX i7 Control" Style="{StaticResource Hint}" TextWrapping="NoWrap"/>
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid x:Name="Workspace" Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="380"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- STEPS -->
+            <ScrollViewer x:Name="Sidebar" Background="{DynamicResource SideBrush}" Padding="14,14,8,4"
+                          VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel>
+
+                    <controls:StepCard x:Name="CardDrawing" Number="1" Header="Disegno" IsExpanded="True">
+                        <StackPanel>
+                            <UniformGrid Rows="1">
+                                <DockPanel Margin="0,0,4,0">
+                                    <Button x:Name="BtnRecentFiles" DockPanel.Dock="Right" Tag="&#xE70D;" Padding="8,7" Margin="1,0,0,0"
+                                            Click="BtnRecentFiles_Click" ToolTip="Disegni aperti di recente, ed esempi da provare."
+                                            AutomationProperties.Name="Disegni recenti"/>
+                                    <Button x:Name="BtnOpenFile" Tag="&#xE8E5;" Content="Apri file…" Click="BtnOpenFile_Click"
+                                            ToolTip="Un disegno SVG o DXF, oppure un'immagine (PNG, JPG, BMP, GIF, TIF). Puoi anche trascinare il file su questa finestra."/>
+                                </DockPanel>
+                                <Button x:Name="BtnWriteText" Tag="&#xE8D2;" Content="Scrivi testo" Margin="4,0,0,0" Click="BtnWriteText_Click"
+                                        ToolTip="Disegna un testo scritto da te: biglietti, etichette, lettere."/>
+                            </UniformGrid>
+
+                            <StackPanel x:Name="TextPanel">
+                                <TextBox x:Name="TxtText" Height="92" Margin="0,10,0,0" AcceptsReturn="True" MaxLength="5000"
+                                         VerticalContentAlignment="Stretch" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                         TextChanged="TxtText_TextChanged" LostFocus="TxtText_LostFocus"
+                                         AutomationProperties.Name="Testo da disegnare"/>
+                                <DockPanel Margin="0,8,0,0">
+                                    <UniformGrid DockPanel.Dock="Right" Rows="1" Width="112" Margin="8,0,0,0">
+                                        <RadioButton x:Name="RdoAlignLeft" GroupName="TextAlign" Style="{StaticResource Segment}" Click="TextOption_Click"
+                                                     Content="&#xE8E4;" FontFamily="{StaticResource IconFont}" ToolTip="Allinea le righe a sinistra."
+                                                     AutomationProperties.Name="Righe a sinistra"/>
+                                        <RadioButton x:Name="RdoAlignCenter" GroupName="TextAlign" Style="{StaticResource Segment}" Click="TextOption_Click"
+                                                     Content="&#xE8E3;" FontFamily="{StaticResource IconFont}" ToolTip="Centra le righe."
+                                                     AutomationProperties.Name="Righe al centro"/>
+                                        <RadioButton x:Name="RdoAlignRight" GroupName="TextAlign" Style="{StaticResource Segment}" Click="TextOption_Click"
+                                                     Content="&#xE8E2;" FontFamily="{StaticResource IconFont}" ToolTip="Allinea le righe a destra."
+                                                     AutomationProperties.Name="Righe a destra"/>
+                                    </UniformGrid>
+                                    <ComboBox x:Name="CmbFont" SelectionChanged="CmbFont_SelectionChanged" PreviewMouseWheel="List_PreviewMouseWheel"
+                                              ToolTip="«Penna» scrive ogni lettera con un solo tratto. Con i caratteri di Windows la penna ne segue il contorno, e può riempirne l'interno."
+                                              AutomationProperties.Name="Carattere"/>
+                                </DockPanel>
+                                <CheckBox x:Name="ChkWrap" Margin="0,10,0,0" Click="TextOption_Click" Content="A capo automatico"
+                                          ToolTip="Divide le righe lunghe per avere le lettere più grandi possibile sul foglio. Senza, le righe restano come le scrivi."/>
+                                <CheckBox x:Name="ChkSeries" Margin="0,8,0,0" Click="TextOption_Click" Content="In serie: un testo diverso per ogni riga"
+                                          ToolTip="Per segnaposto, etichette e buste: ogni riga prende il posto di una copia, con lettere della stessa altezza. Finito un foglio si passa al successivo. Per testi di più righe, separali con una riga vuota."/>
+                                <DockPanel x:Name="SeriesPanel" Margin="0,8,0,0">
+                                    <Button x:Name="BtnNextSheet" DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Tag="&#xE76C;" Padding="8,6"
+                                            Click="BtnNextSheet_Click" ToolTip="Mostra il foglio dopo." AutomationProperties.Name="Foglio dopo"/>
+                                    <Button x:Name="BtnPreviousSheet" DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Tag="&#xE76B;" Padding="8,6"
+                                            Click="BtnPreviousSheet_Click" ToolTip="Mostra il foglio prima." AutomationProperties.Name="Foglio prima"/>
+                                    <TextBlock x:Name="TxtSheet" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <TextBlock x:Name="TxtTextHint" Style="{StaticResource Hint}" Margin="0,8,0,0"/>
+                            </StackPanel>
+
+                            <TextBlock x:Name="TxtDrawingWarning" Style="{StaticResource Hint}" Foreground="{DynamicResource AttentionBrush}"
+                                       Margin="0,10,0,0"/>
+
+                            <StackPanel x:Name="ColorPanel" Margin="0,14,0,0">
+                                <DockPanel Margin="0,0,0,4">
+                                    <Button x:Name="BtnNewSheet" DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Tag="&#xE7C3;"
+                                            Content="Foglio nuovo" Padding="8,3" Click="BtnNewSheet_Click"
+                                            ToolTip="Hai messo un foglio nuovo: si riparte dal primo colore."/>
+                                    <TextBlock Text="Colore" Style="{StaticResource Label}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <ComboBox x:Name="CmbColor" SelectionChanged="CmbColor_SelectionChanged" PreviewMouseWheel="List_PreviewMouseWheel"
+                                          AutomationProperties.Name="Colore da disegnare">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse x:Name="Sample" Width="11" Height="11" Fill="{Binding Brush}" Margin="0,1,8,0"
+                                                         Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="0.8"/>
+                                                <TextBlock Text="{Binding}"/>
+                                            </StackPanel>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Rgb}" Value="{x:Null}">
+                                                    <Setter TargetName="Sample" Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <TextBlock x:Name="TxtColorHint" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
+                            </StackPanel>
+
+                            <TextBlock Text="Punta" Style="{StaticResource Label}" Margin="0,14,0,4"/>
+                            <UniformGrid Rows="1">
+                                <RadioButton x:Name="RdoMarker" GroupName="Tip" Style="{StaticResource Segment}" Content="Pennarello"
+                                             Checked="Tip_Checked" ToolTip="Tratto di circa 1 mm: poche linee lunghe e ben distanziate."/>
+                                <RadioButton x:Name="RdoFine" GroupName="Tip" Style="{StaticResource Segment}" Content="Penna a sfera"
+                                             Checked="Tip_Checked" ToolTip="Tratto di circa 0,5 mm."/>
+                                <RadioButton x:Name="RdoDetailed" GroupName="Tip" Style="{StaticResource Segment}" Content="Punta fine"
+                                             Checked="Tip_Checked" ToolTip="Tratto di circa 0,3 mm: il massimo dei particolari."/>
+                            </UniformGrid>
+
+                            <StackPanel x:Name="FillPanel">
+                                <TextBlock x:Name="TxtFillLabel" Style="{StaticResource Label}" Margin="0,12,0,4"/>
+                                <UniformGrid Rows="1">
+                                    <RadioButton x:Name="RdoFillNone" GroupName="Fill" Style="{StaticResource Segment}" Content="Vuoto"
+                                                 Checked="FillStyle_Checked" ToolTip="Solo i contorni: è il più veloce."/>
+                                    <RadioButton x:Name="RdoFillHatching" GroupName="Fill" Style="{StaticResource Segment}" Content="Tratteggio"
+                                                 Checked="FillStyle_Checked"
+                                                 ToolTip="Linee inclinate e distanziate. Con una penna sola sono più fitte dove il colore è più scuro."/>
+                                    <RadioButton x:Name="RdoFillSolid" GroupName="Fill" Style="{StaticResource Segment}" Content="Pieno"
+                                                 Checked="FillStyle_Checked"
+                                                 ToolTip="Tutto coperto di inchiostro: serve molto più tempo. Con una penna sola i colori più chiari restano tratteggiati."/>
+                                </UniformGrid>
+                            </StackPanel>
+                            <CheckBox x:Name="ChkHideCovered" Margin="0,10,0,0" Click="ChkHideCovered_Click" Content="Nascondi le linee coperte"
+                                      ToolTip="I contorni che passano dietro ad altre forme non si disegnano, come si vede nel file. Togli la spunta per averli tutti."/>
+
+                            <StackPanel x:Name="ImagePanel">
+                                <TextBlock Text="Stile" Style="{StaticResource Label}" Margin="0,12,0,4"/>
+                                <UniformGrid Rows="1">
+                                    <RadioButton x:Name="RdoEdges" GroupName="ImageStyle" Style="{StaticResource Segment}" Content="Bordi"
+                                                 Checked="ImageStyle_Checked"
+                                                 ToolTip="La penna segue i bordi dell'immagine: per loghi, scritte e disegni al tratto."/>
+                                    <RadioButton x:Name="RdoHatching" GroupName="ImageStyle" Style="{StaticResource Segment}" Content="Tratteggio"
+                                                 Checked="ImageStyle_Checked"
+                                                 ToolTip="Linee inclinate, di più dove l'immagine è scura: per le fotografie e le sfumature."/>
+                                    <RadioButton x:Name="RdoWaves" GroupName="ImageStyle" Style="{StaticResource Segment}" Content="Onde"
+                                                 Checked="ImageStyle_Checked"
+                                                 ToolTip="Righe che ondeggiano di più dove l'immagine è scura: pochi tratti lunghi, quindi più veloce."/>
+                                </UniformGrid>
+                                <Grid Margin="0,12,0,0" Background="Transparent"
+                                      ToolTip="Con più dettaglio ci sono più linee, e serve più tempo.">
+                                    <TextBlock Text="Dettaglio" Style="{StaticResource Label}"/>
+                                    <TextBlock x:Name="TxtDetail" Style="{StaticResource SliderValue}"/>
+                                </Grid>
+                                <Slider x:Name="SliderDetail" Minimum="0" Maximum="120" TickFrequency="5" SmallChange="5" LargeChange="20"
+                                        ValueChanged="Option_ValueChanged" AutomationProperties.Name="Dettaglio"/>
+                                <StackPanel x:Name="MinStrokePanel">
+                                    <Grid Margin="0,6,0,0" Background="Transparent"
+                                          ToolTip="I tratti più corti di così vengono tolti: elimina macchie e puntini delle fotografie.">
+                                        <TextBlock Text="Tratti più corti da togliere" Style="{StaticResource Label}"/>
+                                        <TextBlock x:Name="TxtMinStroke" Style="{StaticResource SliderValue}"/>
+                                    </Grid>
+                                    <Slider x:Name="SliderMinStroke" Minimum="1" Maximum="10" TickFrequency="0.5" SmallChange="0.5" LargeChange="2"
+                                            ValueChanged="Option_ValueChanged" AutomationProperties.Name="Tratti più corti da togliere"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <TextBlock Text="Foglio" Style="{StaticResource Label}" Margin="0,12,0,4"/>
+                            <ComboBox x:Name="CmbPaper" SelectionChanged="CmbPaper_SelectionChanged" PreviewMouseWheel="List_PreviewMouseWheel"
+                                      AutomationProperties.Name="Formato del foglio"/>
+                            <DockPanel Margin="0,8,0,0">
+                                <TextBox x:Name="TxtPaperW" Width="58" TextChanged="Setting_TextChanged"
+                                         AutomationProperties.Name="Larghezza del foglio"
+                                         ToolTip="Larghezza del foglio, da sinistra a destra (mm)."/>
+                                <TextBlock Text="×" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="6,0"/>
+                                <TextBox x:Name="TxtPaperH" Width="58" TextChanged="Setting_TextChanged"
+                                         AutomationProperties.Name="Altezza del foglio"
+                                         ToolTip="Altezza del foglio, dal fronte al retro (mm)."/>
+                                <Button x:Name="BtnSwapPaper" Style="{StaticResource QuietButton}" Tag="&#xE8AB;" Padding="8,6" Margin="4,0,0,0"
+                                        Click="BtnSwapPaper_Click" ToolTip="Gira il foglio: scambia larghezza e altezza."
+                                        AutomationProperties.Name="Gira il foglio"/>
+                                <TextBox x:Name="TxtMargin" DockPanel.Dock="Right" Width="46" HorizontalAlignment="Right"
+                                         TextChanged="Setting_TextChanged" AutomationProperties.Name="Margine del foglio"
+                                         ToolTip="Spazio lasciato libero lungo i bordi del foglio (mm, almeno 10)."/>
+                                <TextBlock Text="Margine" Style="{StaticResource Label}" HorizontalAlignment="Right" Margin="0,0,8,0"/>
+                            </DockPanel>
+
+                            <Grid Margin="0,12,0,0">
+                                <TextBlock Text="Dimensione del disegno" Style="{StaticResource Label}"/>
+                                <TextBlock x:Name="TxtSize" Style="{StaticResource SliderValue}"/>
+                            </Grid>
+                            <DockPanel>
+                                <Button x:Name="BtnRotate" DockPanel.Dock="Right" Tag="&#xE7AD;" Content="Ruota" Padding="10,6" Margin="10,0,0,0"
+                                        Click="BtnRotate_Click" ToolTip="Ruota il disegno di 90° in senso orario."/>
+                                <Slider x:Name="SliderSize" Minimum="10" Maximum="100" TickFrequency="5" SmallChange="5" LargeChange="20"
+                                        VerticalAlignment="Center" ValueChanged="Option_ValueChanged"
+                                        AutomationProperties.Name="Dimensione del disegno"/>
+                            </DockPanel>
+                            <CheckBox x:Name="ChkRealSize" Margin="0,8,0,0" Click="ChkRealSize_Click" Content="Misure reali del file"
+                                      ToolTip="Il 100% è la misura scritta nel file (scala 1:1), invece della più grande che sta sul foglio."/>
+
+                            <DockPanel MinHeight="28" Margin="0,8,0,4">
+                                <Button x:Name="BtnFillSheet" DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Tag="&#xE8A9;"
+                                        Content="Riempi il foglio" Padding="8,3" Click="BtnFillSheet_Click"
+                                        ToolTip="Ripete il disegno tutte le volte che sta tra i margini, grande più o meno come adesso."/>
+                                <TextBlock x:Name="TxtCopiesLabel" Style="{StaticResource Label}" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBox x:Name="TxtColumns" Width="58" TextChanged="Setting_TextChanged"
+                                         AutomationProperties.Name="Copie affiancate" ToolTip="Quante copie una accanto all'altra."/>
+                                <TextBlock Text="×" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="6,0"/>
+                                <TextBox x:Name="TxtRows" Width="58" TextChanged="Setting_TextChanged"
+                                         AutomationProperties.Name="File di copie" ToolTip="Quante file di copie, una sotto l'altra."/>
+                                <TextBox x:Name="TxtCopyGap" DockPanel.Dock="Right" Width="46" HorizontalAlignment="Right"
+                                         TextChanged="Setting_TextChanged" AutomationProperties.Name="Distanza fra le copie"
+                                         ToolTip="Spazio lasciato tra una copia e l'altra (mm)."/>
+                                <TextBlock Text="Distanza" Style="{StaticResource Label}" HorizontalAlignment="Right" Margin="0,0,8,0"/>
+                            </DockPanel>
+                            <CheckBox x:Name="ChkParts" Margin="0,10,0,0" Click="ChkParts_Click" Content="In parti uguali, da ritagliare"
+                                      ToolTip="Divide il foglio in parti uguali, con una copia al centro di ognuna e i segni per ritagliarle. Se le parti sono cartoncini già tagliati scrivi quanto distano: i segni non servono più."/>
+                            <TextBlock x:Name="TxtPartHint" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
+
+                            <StackPanel x:Name="PositionPanel" Margin="0,8,0,0">
+                                <DockPanel MinHeight="28" Margin="0,0,0,4">
+                                    <Button x:Name="BtnCenter" DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Tag="&#xE81D;"
+                                            Content="Centra" Padding="8,3" Click="BtnCenter_Click" ToolTip="Rimette il disegno al centro del foglio."/>
+                                    <TextBlock x:Name="TxtPositionLabel" Style="{StaticResource Label}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <DockPanel>
+                                    <TextBlock Text="Da sinistra" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBox x:Name="TxtLeft" Width="58" TextChanged="Position_TextChanged" LostFocus="Position_LostFocus"
+                                             KeyDown="Position_KeyDown" AutomationProperties.Name="Distanza dal bordo sinistro del foglio"
+                                             ToolTip="Distanza del disegno dal bordo sinistro del foglio. Puoi anche trascinarlo sull'anteprima."/>
+                                    <TextBox x:Name="TxtTop" DockPanel.Dock="Right" Width="58" HorizontalAlignment="Right"
+                                             TextChanged="Position_TextChanged" LostFocus="Position_LostFocus" KeyDown="Position_KeyDown"
+                                             AutomationProperties.Name="Distanza dal bordo in alto del foglio"
+                                             ToolTip="Distanza del disegno dal bordo in alto, quello verso il retro del piatto. Puoi anche trascinarlo sull'anteprima."/>
+                                    <TextBlock Text="Dall'alto" Style="{StaticResource Hint}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                               Margin="0,0,8,0"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </controls:StepCard>
+
+                    <controls:StepCard x:Name="CardPrinter" Number="2" Header="Stampante">
+                        <StackPanel>
+                            <TextBlock Text="Indirizzo" Style="{StaticResource Label}" Margin="0,0,0,4"/>
+                            <DockPanel>
+                                <Button x:Name="BtnConnect" DockPanel.Dock="Right" Content="Collega" Margin="8,0,0,0" Click="BtnConnect_Click"/>
+                                <TextBox x:Name="TxtAddress" KeyDown="TxtAddress_KeyDown" LostFocus="TxtAddress_LostFocus"
+                                         AutomationProperties.Name="Indirizzo della stampante"
+                                         ToolTip="Indirizzo IP o nome della stampante: lo trovi sul suo schermo, nelle impostazioni di rete."/>
+                            </DockPanel>
+                            <Button x:Name="BtnFindPrinter" Style="{StaticResource QuietButton}" Tag="&#xE721;" Content="Cerca nella rete"
+                                    HorizontalAlignment="Left" Margin="0,6,0,0" Click="BtnFindPrinter_Click"
+                                    ToolTip="Cerca le stampanti collegate alla stessa rete di questo computer."/>
+                            <ItemsControl x:Name="FoundPanel" Focusable="False" Visibility="Collapsed">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Content="{Binding}" Margin="0,6,0,0" Click="BtnFoundPrinter_Click" AutomationProperties.Name="{Binding}"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock x:Name="TxtPrinterInfo" Style="{StaticResource Hint}" Margin="0,10,0,0"/>
+                            <Button x:Name="BtnCheckPrinter" Style="{StaticResource QuietButton}" Tag="&#xE9D9;" Content="Controlla la stampante"
+                                    HorizontalAlignment="Left" Margin="0,6,0,0" Click="BtnCheckPrinter_Click"
+                                    ToolTip="Confronta la sua configurazione con quello che serve alla penna. Legge soltanto: non muove e non cambia niente."/>
+
+                            <Button x:Name="BtnRestartKlipper" Tag="&#xE72C;" Content="Riavvia Klipper" Margin="0,10,0,0" Click="BtnRestartKlipper_Click"
+                                    ToolTip="Fa ripartire il firmware della stampante. Poi bisogna azzerare gli assi e registrare il contatto."/>
+                            <Button x:Name="BtnPreparePlotter" Tag="&#xE70F;" Content="Prepara plotter" Margin="0,10,0,0" Click="BtnPreparePlotter_Click"
+                                    ToolTip="Protegge la penna: l'Home Z non scende più a toccare il piatto e il sensore del filamento è disattivato."/>
+                            <Button x:Name="BtnAcceptMode" Content="Usa la configurazione attuale" Margin="0,8,0,0" Click="BtnAcceptMode_Click"
+                                    ToolTip="Solo se sai che l'Home Z di questa configurazione non scende a toccare il piatto."/>
+                            <Button x:Name="BtnRestorePrinting" Style="{StaticResource QuietButton}" Tag="&#xE749;" Content="Ripristina stampa 3D"
+                                    Margin="0,8,0,0" Click="BtnRestorePrinting_Click"
+                                    ToolTip="Rimette la Home Z della stampa 3D, che tocca il piatto, e il sensore del filamento. Togli prima la penna."/>
+                        </StackPanel>
+                    </controls:StepCard>
+
+                    <controls:StepCard x:Name="CardPen" Number="3" Header="Penna">
+                        <StackPanel>
+                            <UniformGrid Rows="1">
+                                <Button x:Name="BtnHome" Tag="&#xE80F;" Content="Azzera assi" Margin="0,0,4,0" Click="BtnHome_Click"
+                                        ToolTip="Trova la posizione degli assi senza abbassare la penna, poi la porta sopra il foglio. Dopo il contatto va registrato di nuovo."/>
+                                <Button x:Name="BtnPark" Tag="&#xE811;" Content="Parcheggia" Margin="4,0,0,0" Click="BtnPark_Click"
+                                        ToolTip="Solleva la penna e la porta da parte, per cambiare il foglio o la penna."/>
+                                <Button x:Name="BtnWake" Tag="&#xE7E8;" Content="Riaccendi motori" Margin="4,0,0,0" Visibility="Collapsed"
+                                        Click="BtnWake_Click"
+                                        ToolTip="Solleva la penna, azzera solo X e Y e la porta sopra il foglio. L'altezza registrata resta valida."/>
+                            </UniformGrid>
+
+                            <!-- The arrow keys move the pen only after a click in here, and the frame says so -->
+                            <Border x:Name="JogPanel" Focusable="True" Margin="0,10,0,0" Padding="10" CornerRadius="6" BorderThickness="1"
+                                    Background="{DynamicResource SideBrush}" MouseDown="JogPanel_MouseDown" PreviewKeyDown="JogPanel_PreviewKeyDown"
+                                    FocusVisualStyle="{x:Null}" ToolTipService.ShowOnDisabled="True"
+                                    AutomationProperties.Name="Movimenti della penna">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsEnabled" Value="False">
+                                                <Setter Property="Opacity" Value="0.6"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel HorizontalAlignment="Left">
+                                            <TextBlock Text="Sposta" Style="{StaticResource Hint}" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                            <Grid Width="138" Height="114">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition/>
+                                                    <RowDefinition/>
+                                                    <RowDefinition/>
+                                                </Grid.RowDefinitions>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition/>
+                                                    <ColumnDefinition/>
+                                                    <ColumnDefinition/>
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.Resources>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                        <Setter Property="Margin" Value="2"/>
+                                                        <Setter Property="Padding" Value="0"/>
+                                                    </Style>
+                                                </Grid.Resources>
+                                                <Button Grid.Column="1" Tag="&#xE74A;" CommandParameter="0,1" Click="BtnMove_Click"
+                                                        ToolTip="Verso il retro (freccia su)" AutomationProperties.Name="Verso il retro"/>
+                                                <Button Grid.Row="1" Tag="&#xE72B;" CommandParameter="-1,0" Click="BtnMove_Click"
+                                                        ToolTip="Verso sinistra (freccia sinistra)" AutomationProperties.Name="Verso sinistra"/>
+                                                <Button x:Name="BtnMoveAbove" Grid.Row="1" Grid.Column="1" Tag="&#xE81D;" Click="BtnMoveAbove_Click"
+                                                        AutomationProperties.Name="Sopra il punto di contatto"/>
+                                                <Button Grid.Row="1" Grid.Column="2" Tag="&#xE72A;" CommandParameter="1,0" Click="BtnMove_Click"
+                                                        ToolTip="Verso destra (freccia destra)" AutomationProperties.Name="Verso destra"/>
+                                                <Button Grid.Row="2" Grid.Column="1" Tag="&#xE74B;" CommandParameter="0,-1" Click="BtnMove_Click"
+                                                        ToolTip="Verso il fronte (freccia giù)" AutomationProperties.Name="Verso il fronte"/>
+                                            </Grid>
+                                        </StackPanel>
+                                        <UniformGrid Grid.Column="1" Columns="2" Width="144">
+                                            <UniformGrid.Resources>
+                                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                    <Setter Property="Margin" Value="2"/>
+                                                    <Setter Property="Padding" Value="0"/>
+                                                </Style>
+                                            </UniformGrid.Resources>
+                                            <TextBlock Text="Alza" Style="{StaticResource Hint}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Abbassa" Style="{StaticResource Hint}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <Button Tag="&#xE70E;" Content="10" CommandParameter="10" Click="BtnMoveZ_Click" ToolTip="Alza la penna di 10 mm"/>
+                                            <Button Tag="&#xE70D;" Content="10" CommandParameter="-10" Click="BtnMoveZ_Click" ToolTip="Abbassa la penna di 10 mm"/>
+                                            <Button Tag="&#xE70E;" Content="1" CommandParameter="1" Click="BtnMoveZ_Click" ToolTip="Alza la penna di 1 mm"/>
+                                            <Button Tag="&#xE70D;" Content="1" CommandParameter="-1" Click="BtnMoveZ_Click" ToolTip="Abbassa la penna di 1 mm"/>
+                                            <Button Tag="&#xE70E;" Content="0,1" CommandParameter="0.1" Click="BtnMoveZ_Click" ToolTip="Alza la penna di 0,1 mm"/>
+                                            <Button Tag="&#xE70D;" Content="0,1" CommandParameter="-0.1" Click="BtnMoveZ_Click" ToolTip="Abbassa la penna di 0,1 mm"/>
+                                        </UniformGrid>
+                                    </Grid>
+                                    <DockPanel Margin="0,8,0,0">
+                                        <TextBlock Text="Passo delle frecce (mm)" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
+                                        <UniformGrid Rows="1" Width="144" HorizontalAlignment="Right">
+                                            <RadioButton x:Name="RdoStep10" GroupName="Step" Style="{StaticResource Segment}" Content="10"/>
+                                            <RadioButton x:Name="RdoStep1" GroupName="Step" Style="{StaticResource Segment}" Content="1" IsChecked="True"/>
+                                            <RadioButton x:Name="RdoStep01" GroupName="Step" Style="{StaticResource Segment}" Content="0,1"/>
+                                        </UniformGrid>
+                                    </DockPanel>
+                                    <TextBlock x:Name="TxtPenPosition" Style="{StaticResource Hint}" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="La punta tocca il foglio" Style="{StaticResource Label}" Margin="0,12,0,4"/>
+                            <UniformGrid Rows="1">
+                                <RadioButton x:Name="RdoTouchCenter" GroupName="Touch" Style="{StaticResource Segment}" Content="al centro"
+                                             Checked="Touch_Checked" ToolTip="Il punto toccato sarà il centro del foglio."/>
+                                <RadioButton x:Name="RdoTouchCorner" GroupName="Touch" Style="{StaticResource Segment}" Content="nell'angolo"
+                                             Checked="Touch_Checked" ToolTip="L'angolo davanti a sinistra: il più facile da trovare con precisione."/>
+                                <RadioButton x:Name="RdoTouchAnywhere" GroupName="Touch" Style="{StaticResource Segment}" Content="altrove"
+                                             Checked="Touch_Checked" ToolTip="Registra solo l'altezza: la posizione del disegno non cambia."/>
+                            </UniformGrid>
+                            <TextBlock x:Name="TxtTouchHint" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
+                            <Button x:Name="BtnRegisterContact" Tag="&#xE718;" Content="Registra contatto" Margin="0,10,0,0" Click="BtnRegisterContact_Click"
+                                    ToolTip="La punta deve sfiorare il foglio. La stampante ricorda questa altezza finché resta accesa e non si azzerano di nuovo gli assi."/>
+
+                            <StackPanel x:Name="AdjustPanel" Margin="0,12,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Pressione" Style="{StaticResource Label}"/>
+                                        <TextBlock x:Name="TxtAdjustment" Style="{StaticResource Hint}"/>
+                                    </StackPanel>
+                                    <Button x:Name="BtnLighter" Grid.Column="1" Tag="&#xE70E;" Content="Meno" Padding="10,6" Margin="0,0,6,0" Click="BtnLighter_Click"
+                                            ToolTip="Alza la penna di 0,05 mm."/>
+                                    <Button x:Name="BtnHeavier" Grid.Column="2" Tag="&#xE70D;" Content="Più" Padding="10,6" Click="BtnHeavier_Click"
+                                            ToolTip="Abbassa la penna di 0,05 mm."/>
+                                </Grid>
+                                <Button x:Name="BtnTryPen" Style="{StaticResource QuietButton}" Tag="&#xE76D;" Content="Prova la penna"
+                                        HorizontalAlignment="Left" Margin="0,6,0,0" Click="BtnTryPen_Click"
+                                        ToolTip="Traccia una lineetta nel margine del foglio, davanti a sinistra: vedi come scrive prima di cominciare il disegno."/>
+                            </StackPanel>
+                        </StackPanel>
+                    </controls:StepCard>
+
+                    <controls:StepCard x:Name="CardDraw" Number="4" Header="Disegna">
+                        <StackPanel>
+                            <TextBlock Text="Prima di usare la carta puoi controllare senza toccarla:" Style="{StaticResource Hint}"/>
+                            <UniformGrid Rows="1" Margin="0,8,0,0">
+                                <Button x:Name="BtnOutline" Tag="&#xE739;" Content="Contorno" Margin="0,0,4,0" Click="BtnOutline_Click"
+                                        ToolTip="La penna gira in aria attorno al disegno: vedi subito dove verrà sul foglio."/>
+                                <Button x:Name="BtnDryRun" Tag="&#xE709;" Content="Prova in aria" Margin="4,0,0,0" Click="BtnDryRun_Click"
+                                        ToolTip="Tutto il disegno, qualche millimetro sopra il foglio."/>
+                            </UniformGrid>
+
+                            <StackPanel x:Name="ResumePanel" Margin="0,12,0,0">
+                                <Button x:Name="BtnResumeDrawing" Tag="&#xE768;" Click="BtnResumeDrawing_Click"/>
+                                <TextBlock x:Name="TxtResumeHint" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
+                                <Button x:Name="BtnForgetDrawing" Style="{StaticResource QuietButton}" HorizontalAlignment="Left"
+                                        Margin="0,4,0,0" Click="BtnForgetDrawing_Click"/>
+                            </StackPanel>
+
+                            <Button x:Name="BtnSave" Style="{StaticResource QuietButton}" Tag="&#xE74E;" Content="Salva su file…" Margin="0,12,0,0"
+                                    Click="BtnSave_Click"
+                                    ToolTip="Il G-Code, da avviare con Fluidd dal browser, oppure le linee come SVG o immagine PNG."/>
+                        </StackPanel>
+                    </controls:StepCard>
+
+                    <controls:StepCard x:Name="CardAdvanced" Header="Impostazioni avanzate" Summary="Piatto, velocità e posizione della penna">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="66"/>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="66"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="38"/>
+                                    <RowDefinition Height="38"/>
+                                    <RowDefinition Height="38"/>
+                                    <RowDefinition Height="38"/>
+                                    <RowDefinition Height="38"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Text="Piatto (mm)" Style="{StaticResource Label}"/>
+                                <TextBox x:Name="TxtBedW" Grid.Column="1" VerticalAlignment="Center"
+                                         TextChanged="Setting_TextChanged" AutomationProperties.Name="Larghezza del piatto"
+                                         ToolTip="Larghezza del piatto, da sinistra a destra."/>
+                                <TextBlock Text="×" Grid.Column="2" Style="{StaticResource Hint}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBox x:Name="TxtBedH" Grid.Column="3" VerticalAlignment="Center"
+                                         TextChanged="Setting_TextChanged" AutomationProperties.Name="Profondità del piatto"
+                                         ToolTip="Profondità del piatto, dal fronte al retro."/>
+
+                                <TextBlock Grid.Row="1" Text="Velocità (mm/min)" Style="{StaticResource Label}"/>
+                                <TextBox x:Name="TxtDrawSpeed" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center"
+                                         TextChanged="Setting_TextChanged" AutomationProperties.Name="Velocità di disegno"
+                                         ToolTip="Velocità mentre la penna disegna. Più lenta: tratto più pieno."/>
+                                <TextBox x:Name="TxtTravelSpeed" Grid.Row="1" Grid.Column="3" VerticalAlignment="Center"
+                                         TextChanged="Setting_TextChanged" AutomationProperties.Name="Velocità degli spostamenti"
+                                         ToolTip="Velocità degli spostamenti con la penna sollevata."/>
+
+                                <TextBlock Grid.Row="2" Text="Accelerazione (mm/s²)" Style="{StaticResource Label}"/>
+                                <TextBox x:Name="TxtAcceleration" Grid.Row="2" Grid.Column="1" VerticalAlignment="Center"
+                                         TextChanged="Setting_TextChanged" AutomationProperties.Name="Accelerazione"
+                                         ToolTip="Quanto in fretta la penna parte, si ferma e cambia direzione. Abbassala se le linee tremano."/>
+
+                                <TextBlock Grid.Row="3" Text="Penna sollevata di (mm)" Style="{StaticResource Label}"/>
+                                <TextBox x:Name="TxtPenLift" Grid.Row="3" Grid.Column="1" VerticalAlignment="Center"
+                                         TextChanged="Setting_TextChanged" AutomationProperties.Name="Sollevamento della penna"
+                                         ToolTip="Di quanto si alza la penna tra un tratto e l'altro. Aumentala se il foglio non è ben piano."/>
+
+                                <TextBlock Grid.Row="4" Text="Punta rispetto all'ugello" Style="{StaticResource Label}"/>
+                                <TextBox x:Name="TxtPenOffsetX" Grid.Row="4" Grid.Column="1" VerticalAlignment="Center"
+                                         TextChanged="Setting_TextChanged" AutomationProperties.Name="Posizione della punta, X"
+                                         ToolTip="In mm, positiva se la punta è a destra dell'ugello. La calcola il programma quando registri il contatto al centro o nell'angolo."/>
+                                <TextBox x:Name="TxtPenOffsetY" Grid.Row="4" Grid.Column="3" VerticalAlignment="Center"
+                                         TextChanged="Setting_TextChanged" AutomationProperties.Name="Posizione della punta, Y"
+                                         ToolTip="In mm, positiva se la punta è verso il retro. La calcola il programma quando registri il contatto al centro o nell'angolo."/>
+                            </Grid>
+
+                            <CheckBox x:Name="ChkShortLifts" Margin="0,10,0,0" Click="ChkShortLifts_Click" Content="Alzate corte fra tratti vicini"
+                                      ToolTip="Fra due tratti a meno di 5 mm la penna si alza di 1 mm soltanto. Serve un foglio ben piano: guarda prima «Prova in aria»."/>
+                            <TextBlock x:Name="TxtShortLifts" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </controls:StepCard>
+
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- PREVIEW -->
+            <Grid Grid.Column="1" Margin="16,14,16,8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="10">
+                    <controls:PlotPreview x:Name="Preview" Margin="1"
+                                          ToolTip="Trascina il disegno per spostarlo sul foglio. Con la rotella ingrandisci, e allora trascinando sposti la vista. Doppio clic: tutto il piatto."
+                                          ToolTipService.InitialShowDelay="1500"/>
+                </Border>
+
+                <Border x:Name="MessageBar" VerticalAlignment="Top" Margin="12" Padding="14,9" CornerRadius="6" Visibility="Collapsed">
+                    <DockPanel>
+                        <Button x:Name="BtnCloseMessage" DockPanel.Dock="Right" Style="{StaticResource MessageButton}" Tag="&#xE711;" Padding="7,5"
+                                VerticalAlignment="Top" Click="BtnCloseMessage_Click"
+                                AutomationProperties.Name="Chiudi il messaggio"/>
+                        <Button x:Name="BtnMessageAction" DockPanel.Dock="Right" Margin="12,0,6,0" VerticalAlignment="Center" Click="BtnMessageAction_Click"/>
+                        <TextBlock x:Name="MessageIcon" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,11,0"
+                                   Foreground="{DynamicResource OnColorBrush}"/>
+                        <TextBlock x:Name="TxtMessage" TextWrapping="Wrap" FontSize="13.5" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource OnColorBrush}" AutomationProperties.LiveSetting="Assertive"/>
+                    </DockPanel>
+                </Border>
+
+                <DockPanel x:Name="SimulationPanel" Grid.Row="1" Margin="0,6,2,0">
+                    <Button x:Name="BtnSimulate" Style="{StaticResource QuietButton}" MinWidth="98" Margin="0,0,12,0" Click="BtnSimulate_Click"
+                            ToolTip="Mostra qui sopra in che ordine verrà fatto il disegno. La stampante non si muove."/>
+                    <Button x:Name="BtnDrawFromHere" DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Content="Disegna da qui"
+                            Margin="12,0,0,0" Click="BtnDrawFromHere_Click"
+                            ToolTip="Disegna su carta solo da questo punto in poi: serve per completare un foglio a cui manca l'ultima parte."/>
+                    <TextBlock x:Name="TxtSimulation" DockPanel.Dock="Right" Style="{StaticResource Label}" Margin="14,0,0,0"
+                               ToolTip="Tempo stimato: quello vero dipende dalla stampante."/>
+                    <Slider x:Name="SliderSimulation" IsSnapToTickEnabled="False" VerticalAlignment="Center"
+                            ValueChanged="SliderSimulation_ValueChanged" ToolTip="Trascina per vedere il disegno in un momento qualsiasi."
+                            AutomationProperties.Name="Momento della simulazione"/>
+                </DockPanel>
+
+                <DockPanel Grid.Row="2" Margin="2,8,2,0">
+                    <TextBlock x:Name="TxtDrawingInfo" DockPanel.Dock="Right" Style="{StaticResource Label}"/>
+                    <WrapPanel>
+                        <WrapPanel.Resources>
+                            <!-- A symbol and its name go to a new line together -->
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Orientation" Value="Horizontal"/>
+                                <Setter Property="Margin" Value="0,0,16,0"/>
+                            </Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                                <Setter Property="Margin" Value="6,0,0,0"/>
+                            </Style>
+                        </WrapPanel.Resources>
+                        <StackPanel>
+                            <Rectangle Width="14" Height="3" Fill="{DynamicResource StrokeBrush}"/>
+                            <TextBlock Text="da disegnare"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <Rectangle Width="14" Height="3" Fill="{DynamicResource InkBrush}" Stroke="#64748b" StrokeThickness="0.5"/>
+                            <TextBlock Text="già disegnato"/>
+                        </StackPanel>
+                        <StackPanel x:Name="OthersLegend">
+                            <Rectangle Width="14" Height="3" Fill="{DynamicResource OtherInkBrush}"/>
+                            <TextBlock Text="altri colori"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <Rectangle Width="14" Height="2" Fill="{DynamicResource TravelBrush}" SnapsToDevicePixels="True"/>
+                            <TextBlock Text="in aria"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <Rectangle Width="11" Height="11" Stroke="{DynamicResource MarginBrush}"/>
+                            <TextBlock Text="margine"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <Ellipse Width="10" Height="10" Stroke="{DynamicResource PenBrush}" StrokeThickness="2"/>
+                            <TextBlock Text="penna"/>
+                        </StackPanel>
+                    </WrapPanel>
+                </DockPanel>
+            </Grid>
+        </Grid>
+
+        <!-- WHAT TO DO NEXT, or what is being done -->
+        <Border x:Name="BottomBar" Grid.Row="2" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="0,1,0,0" Padding="20,12" MinHeight="84">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0">
+                    <StackPanel x:Name="JobPanel" Orientation="Horizontal">
+                        <StackPanel Grid.IsSharedSizeScope="True" VerticalAlignment="Center" Margin="0,0,16,0">
+                            <Grid x:Name="JobAdjustPanel">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="JobName"/>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="JobLess"/>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="JobMore"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Pressione" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <Button x:Name="BtnJobLighter" Grid.Column="1" Tag="&#xE70E;" Content="Meno" Padding="10,4" Margin="0,0,6,0"
+                                        Click="BtnLighter_Click" AutomationProperties.Name="Meno pressione"
+                                        ToolTip="La penna calca troppo: alzala di 0,05 mm."/>
+                                <Button x:Name="BtnJobHeavier" Grid.Column="2" Tag="&#xE70D;" Content="Più" Padding="10,4"
+                                        Click="BtnHeavier_Click" AutomationProperties.Name="Più pressione"
+                                        ToolTip="Il tratto è chiaro o interrotto: abbassa la penna di 0,05 mm."/>
+                            </Grid>
+                            <Grid x:Name="JobSpeedPanel" Margin="0,4,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="JobName"/>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="JobLess"/>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="JobMore"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="TxtJobSpeed" Style="{StaticResource Hint}" MinWidth="82" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <Button x:Name="BtnJobSlower" Grid.Column="1" Tag="&#xE738;" Content="Meno" Padding="10,4" Margin="0,0,6,0"
+                                        Click="BtnJobSlower_Click" AutomationProperties.Name="Più lento"
+                                        ToolTip="Rallenta del 10%: il tratto viene più pieno. Si vede dopo qualche secondo."/>
+                                <Button x:Name="BtnJobFaster" Grid.Column="2" Tag="&#xE710;" Content="Più" Padding="10,4"
+                                        Click="BtnJobFaster_Click" AutomationProperties.Name="Più veloce"
+                                        ToolTip="Accelera del 10%. Si vede dopo qualche secondo."/>
+                            </Grid>
+                        </StackPanel>
+                        <Button x:Name="BtnPause" Margin="0,0,8,0" Padding="16,10" Click="BtnPause_Click"/>
+                    </StackPanel>
+                    <Button x:Name="BtnCancel" Style="{StaticResource DangerButton}" Tag="&#xE71A;" Content="Interrompi" Padding="16,10"
+                            Click="BtnCancel_Click"/>
+                    <Button x:Name="BtnMain" Style="{StaticResource PrimaryButton}" FontSize="15" Padding="22,11" Click="BtnMain_Click"/>
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="TxtTitle" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="TxtDetails" Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    <ProgressBar x:Name="Progress" Margin="0,8,0,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- GUIDED PROCEDURE: it takes the place of everything but the header -->
+        <controls:WizardPanel x:Name="Wizard" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed"/>
+
+        <!-- GUIDE: the bar at the bottom stays free, because it is from there that a drawing is stopped -->
+        <controls:HelpPanel x:Name="Help" Grid.Row="1" Visibility="Collapsed" Closed="Help_Closed" ManualRequested="Help_ManualRequested"/>
+
+        <!-- QUESTIONS -->
+        <Grid x:Name="Question" Grid.Row="1" Grid.RowSpan="2" Background="{DynamicResource VeilBrush}" Visibility="Collapsed"
+              KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Cycle">
+            <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" CornerRadius="10"
+                    Width="500" Margin="16" Padding="24,20" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <DockPanel>
+                    <TextBlock x:Name="TxtQuestionTitle" DockPanel.Dock="Top" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="BtnDecline" Padding="16,9" Margin="0,0,10,0" Click="BtnDecline_Click"/>
+                        <Button x:Name="BtnConfirm" Padding="16,9" Click="BtnConfirm_Click"/>
+                    </StackPanel>
+                    <ScrollViewer x:Name="QuestionScroll" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,10,0,20">
+                        <StackPanel>
+                            <TextBlock x:Name="TxtQuestion" Style="{StaticResource Label}" TextWrapping="Wrap" FontSize="13.5" LineHeight="19"/>
+                            <ItemsControl x:Name="QuestionFindings" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,0,0,7">
+                                            <TextBlock x:Name="Mark" Text="{Binding Mark}" Width="24" FontSize="14" FontWeight="Bold"
+                                                       Foreground="{DynamicResource BadBrush}"/>
+                                            <TextBlock Text="{Binding Text}" Style="{StaticResource Label}" TextWrapping="Wrap" FontSize="13.5"
+                                                       LineHeight="19"/>
+                                        </DockPanel>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Kind}" Value="Good">
+                                                <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource GoodBrush}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Kind}" Value="Attention">
+                                                <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource AttentionBrush}"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
