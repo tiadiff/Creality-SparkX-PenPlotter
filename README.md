@@ -1,8 +1,15 @@
 <p align="center"><img src="docs/images/icon.png" alt="" width="72"></p>
 
-# SparkX Pen Plotter Studio
+# SparkX Pen Plotter Studio: turn a Creality SparkX i7 into a pen plotter
 
-A Windows application that turns a **Creality SparkX i7** into a pen plotter. Open a drawing, follow the button at the bottom of the window, and the printer draws it on paper with a marker, a ballpoint or a fineliner. One click brings back the 3D printing configuration.
+[![Latest release](https://img.shields.io/github/v/release/tiadiff/Creality-SparkX-PenPlotter?label=download&color=2ea44f)](https://github.com/tiadiff/Creality-SparkX-PenPlotter/releases/latest)
+![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
+![.NET 8](https://img.shields.io/badge/.NET-8-512BD4)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+A Windows application that turns a **Creality SparkX i7** into a pen plotter. Open a drawing, follow the button at the bottom of the window, and the printer draws it on paper with a marker, a ballpoint or a fineliner. One click brings back the 3D printing configuration. It works over the network, through Klipper and Moonraker.
+
+**[Download](https://github.com/tiadiff/Creality-SparkX-PenPlotter/releases/latest)** · [Quick start](#quick-start) · [Pen holder to print](hardware/README.md) · [Manual (PDF, in Italian)](docs/Guida_utente.pdf) · [Safety](#safety) · [Changes](CHANGELOG.md)
 
 ![The main window, with a drawing ready to start](docs/images/window.png)
 
@@ -29,7 +36,7 @@ A Windows application that turns a **Creality SparkX i7** into a pen plotter. Op
 ## Quick start
 
 1. **Mount the pen.** The [`hardware`](hardware/README.md) folder contains a 3D printed holder with elastic leaves, made for the front of the SparkX i7. Two zip ties work too, if the tip is 10–15 mm lower than the nozzle.
-2. **Build and start the application** (see below).
+2. **Install the application.** Download the zip of the [latest version](https://github.com/tiadiff/Creality-SparkX-PenPlotter/releases/latest), extract it and start `SparkXPenPlotter.exe`. It needs the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0), and it is not signed: if Windows asks, choose *More info* and then *Run anyway*. The zip also has the manual, the samples and the parts to print. You can [build it yourself](#build-and-test) too.
 3. **Follow the guided procedure**, which opens by itself, and press *Prosegui* until the drawing is done. In the complete window the main button does the same: *Apri file…* → *Prepara plotter* → *Azzera assi* → lower the pen until it touches the sheet → *Registra contatto* → *Disegna su carta*.
 
 > **The first time with a real printer**, choose *È la prima volta* in the guided procedure: the same steps, with a check after each of them, and without the pen until the head has shown that it does not go down. Chapter 3 of the manual tells them all. So far the application has only worked with a simulated printer, which behaves like the firmware that Creality publishes.
@@ -106,6 +113,17 @@ The files made here register the contact on their own: the tip must be touching 
 - **Pausa** and **Interrompi** are the ones of the application: those on the screen are made for 3D prints. After a power failure, say no to the printer that offers to go on.
 - Stay near the printer during the first drawing with a new pen, and try **Contorno** or **Prova in aria** first.
 - **Arresto di emergenza** stops everything at once. After it Klipper has to be restarted, the axes homed and the contact registered again.
+
+## More for the Creality SparkX i7
+
+| Project | What it is for |
+| :--- | :--- |
+| [CronoPrint](https://github.com/tiadiff/Creality-SparkX-CronoPrint) | Print history, costs, filament spools, statistics and maintenance |
+| [Vision AI](https://github.com/tiadiff/Creality-Print-VisionAI) | Spaghetti detection and a sharper camera inside Creality Print |
+| [Tray widget](https://github.com/tiadiff/creality-sparkx-widgety) | The state of the print next to the Windows clock |
+| [Melody Studio](https://github.com/tiadiff/Creality-PrintMelody) | Your own start, end and alert sounds |
+| [Creality Print optimizer](https://github.com/tiadiff/Creality-SparkX-Optimizer) | Fixes for slow startup, freezes and crashes of Creality Print 7.3 |
+| [CAD and STL models](https://github.com/tiadiff/SPARKX-i7-CFS-Nano-CAD-Files) | The printer with and without CFS Nano, for FreeCAD and Blender |
 
 ## License
 

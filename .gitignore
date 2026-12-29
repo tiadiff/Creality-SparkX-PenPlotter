@@ -22,3 +22,6 @@ samples/3130.jpg
 
 ## Copies made by FreeCAD when it saves
 *.FCBak
+
+## Shortcuts of Windows: they hold the paths of one PC
+*.lnk
