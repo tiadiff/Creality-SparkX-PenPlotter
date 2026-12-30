@@ -116,6 +116,8 @@ The files made here register the contact on their own: the tip must be touching 
 
 ## More for the Creality SparkX i7
 
+[**Awesome SparkX i7**](https://github.com/tiadiff/awesome-sparkx-i7) collects the tools, models and guides that everybody has made for this printer. These are mine:
+
 | Project | What it is for |
 | :--- | :--- |
 | [CronoPrint](https://github.com/tiadiff/Creality-SparkX-CronoPrint) | Print history, costs, filament spools, statistics and maintenance |
